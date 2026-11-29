@@ -1,0 +1,61 @@
+<<nobr>>
+<<set _houses = setup.playerHousingCatalog.getCatalog(State.variables)>>
+<<set _primaryHome = setup.playerHousingCatalog.getPrimary(State.variables)>>
+<<set _travelMode = setup.playerTravel.normalizeMode($travelMode, State.variables)>>
+<main class="life-screen">
+    <header class="life-header">
+        <div class="life-eyebrow">VICEBURG · НЕДВИЖИМОСТЬ</div>
+        <h1>Агентство недвижимости</h1>
+        <p>Покупка без ипотеки. Можно владеть несколькими объектами и выбрать одно текущее место проживания.</p>
+    </header>
+    <section class="life-card">
+        <h2>Сейчас</h2>
+        <p>Деньги: <<= Number($player.money || 0).toLocaleString("ru-RU")>> ₽</p>
+        <<if _primaryHome>>
+            <p>Основное жильё: <b><<= _primaryHome.name>></b>.</p>
+        <<elseif ["active", "overdue"].includes($playerRental.status)>>
+            <p>Основное жильё: съёмная квартира.</p>
+        <<else>>
+            <p>Вы живёте во временном жилье. После покупки выберите собственный дом.</p>
+        <</if>>
+        <<if $playerHomesPurchaseMessage>><p class="life-notice" role="status"><<= $playerHomesPurchaseMessage>></p><<unset $playerHomesPurchaseMessage>><</if>>
+    </section>
+    <<for _home range _houses>>
+        <<capture _home>>
+            <section class="life-card">
+                <h2><<= _home.name>></h2>
+                <p><<= _home.district>> · <<= _home.price.toLocaleString("ru-RU")>> ₽ · покупка занимает 15 минут.</p>
+                <<if _home.primary>>
+                    <p>Сейчас это ваше основное жильё.</p>
+                <<elseif _home.owned>>
+                    <p>Уже в собственности.</p>
+                    <<set _homeTravelMinutes = setup.playerTravel.travelMinutes($player.info.currentLocation, _home.entryLocation, _travelMode, State.variables)>>
+                    <<link ("Переехать сюда · " + _homeTravelMinutes + " мин.") _home.entryLocation>>
+                        <<run setup.playerHousingCatalog.select(_home.id, State.variables)>>
+                        <<if _homeTravelMinutes > 0>><<SpendTime _homeTravelMinutes>><</if>>
+                        <<set $player.info.currentLocation = _home.entryLocation>>
+                    <</link>>
+                <<elseif $player.money >= _home.price>>
+                    <<link ("Купить за " + _home.price.toLocaleString("ru-RU") + " ₽") "RealEstateMarket">>
+                        <<set _purchaseResult = setup.playerHousingCatalog.buy(_home.id, State.variables)>>
+                        <<if _purchaseResult.ok>>
+                            <<SpendTime 15>>
+                            <<set $playerHomesPurchaseMessage = _purchaseResult.message>>
+                        <<else>>
+                            <<set $playerHomesPurchaseMessage = _purchaseResult.message>>
+                        <</if>>
+                    <</link>>
+                <<else>>
+                    <p class="life-muted">Недостаточно денег для покупки.</p>
+                <</if>>
+            </section>
+        <</capture>>
+    <</for>>
+    <footer class="life-footer">
+        <div class="life-actions">
+            <<link "Работа и жильё" "EmploymentCenter">><</link>>
+            <<link "К текущему месту" $player.info.currentLocation>><</link>>
+        </div>
+    </footer>
+</main>
+<</nobr>>

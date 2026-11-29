@@ -529,16 +529,27 @@
 
   function hasHome(variables) {
     if (variables.playerRental?.status === 'active' || variables.playerRental?.status === 'overdue') return true;
+    const primaryHome = variables.playerHomes?.primaryResidenceId;
+    if (primaryHome && variables.playerHomes?.ownedById?.[primaryHome]) return true;
     const owned = variables.playerHousing?.ownedById || {};
     return Object.keys(owned).some(id => id !== 'residential_apartment' && owned[id]);
   }
 
   function chargeRent(variables, life, at) {
     const rental = variables.playerRental;
-    if (!rental || rental.status === 'evicted') return;
+    if (!rental || rental.status === 'evicted' || rental.status === 'ended') return;
     const dueMonth = monthKey(at);
     if (rental.paidThrough >= dueMonth || life.rent.lastDueMonth === dueMonth) return;
     life.rent.lastDueMonth = dueMonth;
+    const primaryHome = variables.playerHomes?.primaryResidenceId;
+    if (primaryHome && variables.playerHomes?.ownedById?.[primaryHome]) {
+      rental.status = 'ended';
+      rental.graceEndsAt = null;
+      if (variables.playerHousing?.ownedById) delete variables.playerHousing.ownedById.residential_apartment;
+      if (variables.playerHousing) variables.playerHousing.primaryResidenceId = 'oak_family_home';
+      addNotice(life, `Договор аренды прекращён: с ${dueMonth} вы живёте в собственном жилье.`);
+      return;
+    }
     const amount = Number(rental.rent || 50000);
     if (Number(variables.player.money || 0) >= amount) {
       variables.player.money -= amount;
@@ -557,6 +568,15 @@
   function evict(variables, life, at) {
     const rental = variables.playerRental;
     if (!rental || rental.status !== 'overdue' || Number(rental.graceEndsAt) > at) return;
+    const primaryHome = variables.playerHomes?.primaryResidenceId;
+    if (primaryHome && variables.playerHomes?.ownedById?.[primaryHome]) {
+      rental.status = 'ended';
+      rental.graceEndsAt = null;
+      if (variables.playerHousing?.ownedById) delete variables.playerHousing.ownedById.residential_apartment;
+      if (variables.playerHousing) variables.playerHousing.primaryResidenceId = 'oak_family_home';
+      addNotice(life, 'Договор аренды прекращён; вы остались в собственном жилье.');
+      return;
+    }
     rental.status = 'evicted';
     life.rent.evictedAt = at;
     const housing = variables.playerHousing;
@@ -731,6 +751,7 @@
     rental.status = 'active';
     rental.paidThrough = month;
     rental.graceEndsAt = null;
+    if (variables.playerHomes) variables.playerHomes.primaryResidenceId = null;
     rental.nextPaymentAt = `${dateParts(now).year}-${String(dateParts(now).month + 1).padStart(2, '0')}-01T09:00`;
     if (rental.nextPaymentAt.startsWith(`${dateParts(now).year}-13`)) rental.nextPaymentAt = `${dateParts(now).year + 1}-01-01T09:00`;
     life.rent.lastDueMonth = month;

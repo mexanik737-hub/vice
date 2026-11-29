@@ -39,6 +39,8 @@
 
     <section class="life-card">
         <h2>Жильё</h2>
+        <p>Рынок собственного жилья.</p>
+        <<link "Открыть агентство недвижимости" "RealEstateMarket">><</link>>
         <<if $playerRental.status == "active">>
             <p>Съёмная квартира · 50 000 ₽ в месяц.</p>
             <p>Оплачено по: <<= $playerRental.paidThrough>></p>

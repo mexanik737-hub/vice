@@ -50,6 +50,8 @@ jobs:
         run: node tests/test_travel_runtime.cjs
       - name: Unified home invitation tests
         run: node tests/test_home_invitation_runtime.cjs
+      - name: Housing catalog tests
+        run: node tests/test_housing_runtime.cjs
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build debug APK
@@ -61,4 +63,3 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-

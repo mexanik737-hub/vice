@@ -125,6 +125,35 @@ function gameAt(date, money = 1000) {
 }
 
 {
+  const { api, state } = gameAt([2026, 3, 30, 10, 0], 90000);
+  state.playerHomes = { revision: 1, primaryResidenceId: 'studio', ownedById: { studio: { id: 'studio', paidPrice: 2000000 } } };
+  api.sync(state);
+  state.dateTime = { year: 2026, month: 4, day: 1, hours: 9, minutes: 0 };
+  api.sync(state);
+  assert.equal(state.playerRental.status, 'ended', 'choosing an owned home prevents the next monthly rent charge');
+  assert.equal(state.player.money, 90000, 'the next rent date does not deduct money after choosing owned housing');
+  assert.equal(state.playerHousing.ownedById.residential_apartment, undefined, 'the rented apartment is removed after the paid month ends');
+  assert.equal(api.hasHome(state), true, 'the selected owned home remains a valid residence');
+  assert.equal(api.rentAgain(state), true, 'the player can choose to rent again later');
+  assert.equal(state.playerHomes.primaryResidenceId, null, 'renting again switches away from the owned home');
+  assert.equal(state.playerRental.status, 'active');
+}
+
+{
+  const { api, state } = gameAt([2026, 4, 2, 10, 0], 0);
+  state.playerRental.status = 'overdue';
+  state.playerRental.graceEndsAt = Date.UTC(2026, 3, 4, 9, 0) / 60000;
+  state.playerHomes = { revision: 1, primaryResidenceId: 'cottage', ownedById: { cottage: { id: 'cottage', paidPrice: 2500000 } } };
+  state.player.info.currentLocation = 'VillaBedroom';
+  api.sync(state);
+  state.dateTime = { year: 2026, month: 4, day: 5, hours: 10, minutes: 0 };
+  api.sync(state);
+  assert.equal(state.playerRental.status, 'ended', 'unpaid rent cannot evict the player from a selected owned home');
+  assert.equal(state.player.info.currentLocation, 'VillaBedroom');
+  assert.equal(api.hasHome(state), true);
+}
+
+{
   const { api, state } = gameAt([2026, 3, 1, 9, 0]);
   state.player.status.potency = { value: 0, max: 3 };
   state.player.attributes.sexStamina = { value: 3 };
