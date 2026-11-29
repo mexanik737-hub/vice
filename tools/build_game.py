@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the offline HTML by injecting progressive Russian DOM text substitutions."""
 from __future__ import annotations
-import json, sys
+import html as html_lib
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,59 @@ source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'upstream/original/v
 out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'android/app/src/main/assets/game/index.html'
 catalog = ROOT / 'localization/catalog/ru.json'
 html = source.read_text(encoding='utf-8')
+overrides = ROOT / 'upstream/overrides'
+for passage_file in sorted(overrides.glob('*.twee')):
+    passage_name = passage_file.stem
+    pattern = re.compile(
+        r'(<tw-passagedata\b(?=[^>]*\bname="' + re.escape(passage_name) + r'")[^>]*>)'
+        r'(.*?)'
+        r'(</tw-passagedata>)',
+        re.DOTALL,
+    )
+    matches = list(pattern.finditer(html))
+    if len(matches) != 1:
+        raise SystemExit(f'Expected one source passage named {passage_name}; found {len(matches)}')
+    passage_body = html_lib.escape(passage_file.read_text(encoding='utf-8').strip(), quote=False)
+    html = pattern.sub(lambda match: match.group(1) + passage_body + match.group(3), html, count=1)
+
+custom_css = ROOT / 'upstream/overrides/custom-ui.css'
+if custom_css.is_file() and 'id="viceburg-custom-ui"' not in html:
+    head = '</head>'
+    if head not in html:
+        raise SystemExit('Expected closing </head> not found')
+    style = '<style id="viceburg-custom-ui">\n' + custom_css.read_text(encoding='utf-8') + '\n</style>\n'
+    html = html.replace(head, style + head, 1)
+
+passage_dir = ROOT / 'upstream/passages'
+if passage_dir.is_dir():
+    existing_names = set(re.findall(r'<tw-passagedata\b[^>]*\bname="([^"]+)"', html))
+    pid_values = [int(value) for value in re.findall(r'<tw-passagedata\b[^>]*\bpid="(\d+)"', html)]
+    next_pid = max(pid_values, default=0) + 1
+    appended = []
+    for passage_file in sorted(passage_dir.glob('*.twee')):
+        passage_name = passage_file.stem
+        if passage_name in existing_names:
+            raise SystemExit(f'New passage name already exists in source: {passage_name}')
+        body = html_lib.escape(passage_file.read_text(encoding='utf-8').strip(), quote=False)
+        appended.append(
+            f'<tw-passagedata pid="{next_pid}" name="{passage_name}" tags="" position="0,0" size="100,100">{body}</tw-passagedata>'
+        )
+        existing_names.add(passage_name)
+        next_pid += 1
+    if appended:
+        marker = '</tw-storydata>'
+        if marker not in html:
+            raise SystemExit('Expected closing </tw-storydata> not found')
+        html = html.replace(marker, '\n' + '\n'.join(appended) + '\n' + marker, 1)
+
+life_module = ROOT / 'upstream/modules/player-life.js'
+if life_module.is_file() and 'id="viceburg-player-life"' not in html:
+    marker = '</body>'
+    if marker not in html:
+        raise SystemExit('Expected closing </body> not found')
+    module = '<script id="viceburg-player-life">\n' + life_module.read_text(encoding='utf-8') + '\n</script>\n'
+    html = html.replace(marker, module + marker, 1)
+
 data = json.loads(catalog.read_text(encoding='utf-8'))
 mapping = json.dumps(data.get('phrases', {}), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 templates = json.dumps(data.get('templates', []), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

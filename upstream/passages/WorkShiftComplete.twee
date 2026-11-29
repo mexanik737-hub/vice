@@ -1,0 +1,24 @@
+<<nobr>>
+<<include "UpdateAll">>
+<<if setup.playerLife.claimShift(State.variables)>>
+    <<set _shift = setup.playerLife.pendingShift(State.variables)>>
+    <<SpendTime _shift.minutes>>
+    <<SpendEnergy $player _shift.energy>>
+    <<run setup.playerLife.completeShift(State.variables)>>
+<</if>>
+<<set _life = setup.playerLife.snapshot(State.variables)>>
+<main class="life-screen">
+    <header class="life-header">
+        <div class="life-eyebrow">VICEBURG · РАБОТА</div>
+        <h1>Смена завершена</h1>
+        <<if _life.lastShiftMessage>><p><<= _life.lastShiftMessage>></p><</if>>
+    </header>
+    <section class="life-card">
+        <p>Энергия: <<= $player.status.energy.value>> / 100</p>
+        <p>Заработанные смены учитываются при ежемесячной выплате зарплаты.</p>
+    </section>
+    <div class="life-actions">
+        <<link "Продолжить" "EmploymentCenter">><<set $canShowStatsBtn = true>><<set $gameSettings.allowSaves = true>><</link>>
+    </div>
+</main>
+<</nobr>>

@@ -1,0 +1,21 @@
+<<nobr>>
+<<run _CharacterCustomization = { moneyElement: 1000, breastSize: 0, buttSize: 0, penisSize: 0 }>>
+<<if $player.gender() == "Female">>
+    <<run _CharacterCustomization.breastSize = parseInt(document.getElementById("breast-size").value, 10)>>
+    <<run _CharacterCustomization.buttSize = parseInt(document.getElementById("butt-size").value, 10)>>
+<</if>>
+<<if $player.gender() == "Male">>
+    <<run _CharacterCustomization.penisSize = parseInt(document.getElementById("penis-size").value, 10)>>
+<</if>>
+<<set $player.money = 1000>>
+<<if $player.gender() == "Female">>
+    <<set $player.body.breastSize.value = _CharacterCustomization.breastSize>>
+    <<set $player.body.buttSize.value = _CharacterCustomization.buttSize>>
+<</if>>
+<<if $player.gender() == "Male">>
+    <<set $player.body.penisSize.value = _CharacterCustomization.penisSize>>
+<</if>>
+<<set $player.info.reputation.photoModel.value = 0>>
+<<set $player.info.reputation.pornActer.value = 0>>
+<<run setup.playerLife.configurePlayer(State.variables)>>
+<</nobr>>

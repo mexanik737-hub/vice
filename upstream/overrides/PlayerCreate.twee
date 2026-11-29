@@ -1,0 +1,69 @@
+<<nobr>>
+<<set $shouldHideBar = true>>
+<main class="vb-player-create">
+    <p class="vb-new-game__eyebrow">ТВОЙ ПЕРСОНАЖ</p>
+    <h1>Как тебя зовут?</h1>
+    <p class="vb-new-game__intro">Выбери имя, возраст, пол и лицо. Начало игры: 1 марта 2026 года, в съёмной квартире.</p>
+
+    <section class="vb-player-create__identity">
+        <label for="firstName">Имя</label>
+        <div class="vb-player-create__name-row">
+            <input type="text" id="firstName" name="firstName" maxlength="24" autocomplete="off" placeholder="Имя">
+            <button type="button" id="randomFirstName" aria-label="Случайное имя">🎲</button>
+        </div>
+        <label for="secondName">Фамилия</label>
+        <div class="vb-player-create__name-row">
+            <input type="text" id="secondName" name="secondName" maxlength="32" autocomplete="off" placeholder="Фамилия">
+            <button type="button" id="randomSecondName" aria-label="Случайная фамилия">🎲</button>
+        </div>
+        <label for="playerAge">Возраст</label>
+        <input type="number" id="playerAge" name="playerAge" min="18" max="60" value="25" inputmode="numeric">
+    </section>
+
+    <section class="vb-player-create__gender">
+        <h2>Пол</h2>
+        <div id="gender-selector" class="vb-player-create__gender-options">
+            <<set _maleClass = ($gender == "Male") ? "vb-player-create__gender-option selected" : "vb-player-create__gender-option">>
+            <<set _femaleClass = ($gender == "Female") ? "vb-player-create__gender-option selected" : "vb-player-create__gender-option">>
+            <button type="button" @class="_maleClass" data-value="Male" onclick="selectGender('Male')">Мужчина</button>
+            <button type="button" @class="_femaleClass" data-value="Female" onclick="selectGender('Female')">Женщина</button>
+        </div>
+    </section>
+
+    <section class="vb-player-create__face">
+        <<set _characterIcon = "Media\\Characters\\" + $skin + "\\Face\\" + $playerFaceType + "\\" + (($gender == "Male") ? 0 : 6) + ".jpeg">>
+        <<set _faceDisplayNum = GetFaceTypeIndex($skin, $playerFaceType) + 1>>
+        <<set _faceSliderMax = Math.max(0, GetFaceTypeIndices($skin).length - 1)>>
+        <<set _prevFace = GetAdjacentFaceType($skin, $playerFaceType, -1)>>
+        <<set _nextFace = GetAdjacentFaceType($skin, $playerFaceType, 1)>>
+        <<set _prevIcon = "Media\\Characters\\" + $skin + "\\Face\\" + _prevFace + "\\" + (($gender == "Male") ? 0 : 6) + ".jpeg">>
+        <<set _nextIcon = "Media\\Characters\\" + $skin + "\\Face\\" + _nextFace + "\\" + (($gender == "Male") ? 0 : 6) + ".jpeg">>
+        <div class="vb-player-create__face-row">
+            <button type="button" id="prevFace" aria-label="Предыдущее лицо" onclick="changeFace(-1)">‹</button>
+            <img class="vb-player-create__face-thumb" id="prevFaceThumb" @src="_prevIcon" alt="Предыдущее лицо" onclick="changeFace(-1)">
+            <div class="vb-player-create__face-main">
+                <div class="vb-player-create__face-frame"><img id="charico" @src="_characterIcon" alt="Лицо персонажа"></div>
+                <span>Лицо <<print _faceDisplayNum>> из <<= GetFaceTypeIndices($skin).length >></span>
+            </div>
+            <img class="vb-player-create__face-thumb" id="nextFaceThumb" @src="_nextIcon" alt="Следующее лицо" onclick="changeFace(1)">
+            <button type="button" id="nextFace" aria-label="Следующее лицо" onclick="changeFace(1)">›</button>
+        </div>
+        <input type="range" id="faceSlider" min="0" @max="_faceSliderMax" @value="GetFaceTypeIndex($skin, $playerFaceType)" oninput="setFaceFromSlider(this.value)" aria-label="Выбор лица">
+    </section>
+
+    <div class="vb-player-create__actions">
+        <div class="btn"><<button "Продолжить" "StatsSettings">><<include "ApplyPlayerCreateSettings">><</button>></div>
+        <div class="btn"><<button "Назад" "Customize_NPC_Generation">><</button>></div>
+    </div>
+</main>
+<<script>>
+    $(event.content).find("#randomFirstName").on("click", function() {
+        var names = State.variables.gender === "Male" ? State.variables.maleNames : State.variables.femaleNames;
+        if (Array.isArray(names) && names.length) $("#firstName").val(names[Math.floor(Math.random() * names.length)]);
+    });
+    $(event.content).find("#randomSecondName").on("click", function() {
+        var surnames = State.variables.surnames;
+        if (Array.isArray(surnames) && surnames.length) $("#secondName").val(surnames[Math.floor(Math.random() * surnames.length)]);
+    });
+<</script>>
+<</nobr>>

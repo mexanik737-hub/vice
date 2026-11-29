@@ -1,0 +1,74 @@
+<<nobr>>
+/* 28 generated students plus Ethan and Sarah make exactly 30: 27 women and 3 men. */
+<<run CreateCharacters({ isPlayer: false, characterWork: "Student" }, $generateNumber.students, $studentGenderArray, $studetsSkinsArray, $studentSexPrefArray)>>
+
+<<set _ethan = CreateCharacter({ isPlayer: false, isQuestCharacter: true, questCharID: 0, currentQuestID: 0, currentCharImg: "Media\\Characters\\QuestChars\\Ethan\\face\\1.png", currentCharState: "Childhood friend", firstName: "Ethan", secondName: "Ashford", characterWork: "Student", SexRole: "Active", dominance: 4, gender: "Male", sexualPreference: "Feminine", clothesPreference: "men", skin: "White", age: 18 }, true)>>
+<<run _ethan.info.lifeRole = "student">>
+
+<<set _sarah = CreateCharacter({ isPlayer: false, isQuestCharacter: true, questCharID: 2, currentQuestID: 0, currentCharImg: "Media\\Characters\\QuestChars\\Sarah\\face\\1.png", currentCharState: "Friend's sister", firstName: "Sarah", secondName: "Ashford", characterWork: "Student", SexRole: "Passive", dominance: 2, gender: "Female", sexualPreference: "Manly", clothesPreference: "women", skin: "White", age: 19 }, true)>>
+<<run _sarah.info.lifeRole = "student">>
+
+/* Sex workers are adult women with heterosexual preferences. */
+<<for _i = 1; _i < 3; _i++>>
+    <<run CreateCharacter({
+        isPlayer: false,
+        characterWork: "Hooker",
+        age: Random(20, 45),
+        gender: "Female",
+        SexRole: "Passive",
+        sexualPreference: "Manly",
+        throatSize: 30,
+        anusSize: 30,
+        vaginaSize: 30,
+    }, true)>>
+<</for>>
+
+/* Eighteen generated women plus Robert and Amanda fill the regular resident roles. */
+<<set _citizenRoles = ["office", "office", "office", "office", "office", "shop", "shop", "shop", "shop", "service", "service", "service", "night", "night", "night", "freelance", "freelance", "home"]>>
+<<for _i = 0; _i < $generateNumber.citizens; _i++>>
+    <<run _currentGender = removeRandomElement($citizensGenderArray)>>
+    <<run _currentSkin = removeRandomElement($citizensSkinArray)>>
+    <<set _currentRole = removeRandomElement(_citizenRoles)>>
+    <<set _citizen = CreateCharacter({
+        isPlayer: false,
+        characterWork: "None",
+        gender: _currentGender,
+        skin: _currentSkin,
+        sexualPreference: "Manly",
+    }, true)>>
+    <<run _citizen.info.lifeRole = _currentRole>>
+<</for>>
+
+<<run CreateSoloHouses()>>
+
+<<set _robert = CreateCharacter({ isPlayer: false, isQuestCharacter: true, questCharID: 1, currentQuestID: 0, currentCharImg: "Media\\Characters\\QuestChars\\Robert\\face\\1.png", currentCharState: "Friend's father", firstName: "Robert", secondName: "Ashford", characterWork: "None", gender: "Male", sexualPreference: "Feminine", clothesPreference: "men", skin: "White", age: 45 }, true)>>
+<<run _robert.info.lifeRole = "office">>
+<<set _amanda = CreateCharacter({ isPlayer: false, isQuestCharacter: true, questCharID: 3, currentQuestID: 0, currentCharImg: "Media\\Characters\\QuestChars\\Amanda\\face\\1.png", currentCharState: "Friend's mom", firstName: "Amanda", secondName: "Ashford", characterWork: "None", gender: "Female", sexualPreference: "Manly", clothesPreference: "women", skin: "White", age: 35 }, true)>>
+<<run _amanda.info.lifeRole = "home">>
+
+/* Existing Vice service characters are assigned to their matching city role. */
+<<set _surgeon = CreateCharacter({ isPlayer: false, characterWork: "Plastic Surgeon", gender: "Female", sexualPreference: "Manly", age: Random(30, 45) }, true)>>
+<<run _surgeon.info.lifeRole = "service">>
+<<run _surgeon.info.lifeProtectSchedule = true>>
+<<set _photographer = CreateCharacter({ isPlayer: false, characterWork: "Photographer", gender: "Female", sexualPreference: "Manly", clothesPreference: "women", age: Random(25, 45) }, true)>>
+<<run _photographer.info.lifeRole = "freelance">>
+<<run _photographer.info.lifeProtectSchedule = true>>
+<<set _director = CreateCharacter({ isPlayer: false, characterWork: "Porn director", gender: "Female", sexualPreference: "Manly", clothesPreference: "women", age: Random(30, 45) }, true)>>
+<<run _director.info.lifeRole = "night">>
+<<run _director.info.lifeProtectSchedule = true>>
+<<set _bartender = CreateCharacter({ isPlayer: false, characterWork: "Bartender", gender: "Male", sexualPreference: "Feminine", clothesPreference: "men", age: Random(22, 45) }, true)>>
+<<run _bartender.info.lifeRole = "night">>
+<<run _bartender.info.lifeProtectSchedule = true>>
+
+/* The male pimp and three women form the four-person criminal group. */
+<<set _pimp = CreateCharacter({ isPlayer: false, characterWork: "Pimp", battleSkill: 80, strength: Random(85, 90), defense: Random(85, 90), vitality: Random(85, 90), dexterity: Random(85, 90), SexRole: "Active", gender: "Male", sexualPreference: "Feminine", clothesPreference: "men", age: Random(30, 45) }, true)>>
+<<run _pimp.info.lifeRole = "criminal">>
+<<run _pimp.info.lifeProtectSchedule = true>>
+<<for _i = 0; _i < 3; _i++>>
+    <<set _criminal = CreateCharacter({ isPlayer: false, characterWork: "Gang Member", gender: "Female", sexualPreference: "Manly", age: Random(21, 55) }, true)>>
+    <<run _criminal.info.lifeRole = "criminal">>
+<</for>>
+
+<<run setup.playerLife.configureRoster(State.variables)>>
+<<unset $studentSexPrefArray $citizensSexPrefArray $studetsSkinsArray $citizensSkinArray $studentGenderArray $citizensGenderArray>>
+<</nobr>>

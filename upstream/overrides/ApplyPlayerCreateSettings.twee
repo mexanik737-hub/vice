@@ -1,0 +1,77 @@
+<<nobr>>
+<<run $AllClothes = new Wardrobe()>>
+<<run $AllClothes.registerClothes()>>
+<<set $Characters = []>>
+
+/* This version only includes consensual heterosexual scenes. */
+<<set $gameSettings.contentFilter.PlayerFeminization = false>>
+<<set $gameSettings.contentFilter.maleXmale = false>>
+<<set $gameSettings.contentFilter.maleXfemale = true>>
+<<set $gameSettings.contentFilter.maleXshemale = false>>
+<<set $gameSettings.contentFilter.femaleXfemale = false>>
+<<set $gameSettings.contentFilter.femaleXshemale = false>>
+<<set $gameSettings.contentFilter.shemaleXshemale = false>>
+<<set $gameSettings.contentFilter.nonConsent = false>>
+
+<<set $dateTime = new DateTime({ year: 2026, month: 3, day: 1, hours: 9, minutes: 0 })>>
+<<run $player = CreateCharacter({
+    skin: $skin,
+    gender: $gender,
+    firstName: sanitizeCharacterName(document.getElementById("firstName").value) || "Алекс",
+    secondName: sanitizeCharacterName(document.getElementById("secondName").value),
+    faceType: $playerFaceType,
+    age: Math.min(60, Math.max(18, parseInt(document.getElementById("playerAge")?.value || "25", 10) || 25)),
+    isPlayer: true,
+    penisSize: ($gender == "Male" ? 5 : 0),
+    vaginaSize: ($gender == "Female" ? 30 : 0),
+    face: ($gender == "Male" ? 0.0 : 6.0),
+    teeth: 2,
+    breastSize: ($gender == "Male" ? 0 : 1),
+    buttSize: ($gender == "Male" ? 0 : 1),
+    fat: 40,
+    clothesPreference: ($gender == "Male" ? "men" : "women"),
+    sexualPreference: ($gender == "Male" ? "Feminine" : "Manly"),
+    SexRole: "Active",
+    money: 1000,
+    lockpick: 0,
+    sexStamina: 1,
+    dominance: 0,
+    guns: 0,
+    meleeWeapons: 0,
+    speech: 0,
+    performer: 0,
+    intelligence: 0,
+    corruption: 0,
+    strength: 0,
+    vitality: 0,
+    endurance: 0,
+    dexterity: 0,
+    defense: 0,
+    lust: 0,
+}, false)>>
+<<include "CharactersCreate">>
+<<if typeof rerollGangWorld === "function">><<run rerollGangWorld(State.variables)>><</if>>
+<<set $showPlayerStat = 1>>
+<<run RelocateCharacters()>>
+<<set $player.info.currentLocation = "Bedroom_Apartments">>
+<<set $playerHousing = {
+    revision: 1,
+    primaryResidenceId: "residential_apartment",
+    ownedById: {
+        residential_apartment: {
+            id: "residential_apartment",
+            acquiredMinute: 0,
+            paidPrice: 0,
+            condition: 100,
+            lastUpkeepMinute: 0,
+        }
+    }
+}>>
+<<run setup.setPrimaryPlayerResidence("residential_apartment")>>
+<<set $playerRental = { residenceId: "residential_apartment", rent: 50000, paidThrough: "2026-03", nextPaymentAt: "2026-04-01T09:00", status: "active" }>>
+<<include "CreateStartQuest">>
+<<set $canShowStatsBtn = false>>
+<<run $player.AddCloth()>>
+<<run $Characters[0].AddCloth(true)>>
+<<unset $gender, $genderPick, $playerFaceType, _skins, _genders>>
+<</nobr>>

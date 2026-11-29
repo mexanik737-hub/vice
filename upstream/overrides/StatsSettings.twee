@@ -1,0 +1,33 @@
+<<nobr>>
+<<set $shouldHideBar = true>>
+<main class="vb-start-stats">
+    <p class="vb-new-game__eyebrow">ВНЕШНОСТЬ</p>
+    <h1>Настрой параметры тела</h1>
+    <p class="vb-new-game__intro">Это внешние характеристики. Они не меняют шансы общения, отношений или согласия NPC.</p>
+    <<if $player.gender() == "Female">>
+        <label class="vb-body-slider" for="breast-size">
+            <span>Размер груди <output id="breast-size-value">3</output></span>
+            <input type="range" id="breast-size" min="1" max="6" step="1" value="3" oninput="document.getElementById('breast-size-value').value=this.value">
+        </label>
+        <label class="vb-body-slider" for="butt-size">
+            <span>Размер ягодиц <output id="butt-size-value">3</output></span>
+            <input type="range" id="butt-size" min="1" max="6" step="1" value="3" oninput="document.getElementById('butt-size-value').value=this.value">
+        </label>
+    <</if>>
+    <<if $player.gender() == "Male">>
+        <label class="vb-body-slider" for="penis-size">
+            <span>Размер члена <output id="penis-size-value">15</output> см</span>
+            <input type="range" id="penis-size" min="5" max="25" step="1" value="15" oninput="document.getElementById('penis-size-value').value=this.value">
+        </label>
+    <</if>>
+    <div class="vb-player-create__actions">
+        <div class="btn"><<button "Начать игру">>
+            <<include "ApplyStartSettings">>
+            <<set $player.money = 1000>>
+            <<set $shouldHideBar = false>>
+            <<SetSaveBtn true>>
+            <<goto $player.info.currentLocation>>
+        <</button>></div>
+    </div>
+</main>
+<</nobr>>

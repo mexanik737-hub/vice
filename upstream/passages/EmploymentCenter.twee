@@ -1,0 +1,86 @@
+<<nobr>>
+<<include "UpdateAll">>
+<<set _life = setup.playerLife.snapshot(State.variables)>>
+<main class="life-screen">
+    <header class="life-header">
+        <div class="life-eyebrow">VICEBURG · КАРЬЕРА</div>
+        <h1>Работа и жильё</h1>
+        <p>Вакансии, график смен и состояние аренды.</p>
+    </header>
+
+    <<if _life.notices.length > 0>>
+        <section class="life-card life-notice">
+            <h2>Последнее событие</h2>
+            <p><<= _life.notices[_life.notices.length - 1]>></p>
+        </section>
+    <</if>>
+
+    <section class="life-card">
+        <h2>Моя работа</h2>
+        <<if _life.currentJob>>
+            <p><b><<= _life.currentJob.title>></b> · <<= _life.currentJob.salary.toLocaleString("ru-RU")>> ₽ в месяц</p>
+            <p><<= _life.currentJob.scheduleLabel>></p>
+            <<if _life.todayShift>>
+                <p><b>Сегодня:</b> <<= _life.todayShift.label>></p>
+                <div class="life-actions">
+                    <<link ("Ехать к месту смены · " + _life.currentJob.travelMinutes + " мин.") _life.currentJob.workplacePassage>>
+                        <<if _life.currentJob.travelMinutes > 0>><<SpendTime _life.currentJob.travelMinutes>><</if>>
+                    <</link>>
+                    <<link "Уволиться" "EmploymentCenter">><<run setup.playerLife.resign(State.variables)>><</link>>
+                </div>
+            <<else>>
+                <p>Сегодня смена не назначена.</p>
+                <div class="life-actions"><<link "Уволиться" "EmploymentCenter">><<run setup.playerLife.resign(State.variables)>><</link>></div>
+            <</if>>
+        <<else>>
+            <p>Сейчас вы не работаете. Центр занятости открыт с понедельника по субботу, 09:00–18:00.</p>
+        <</if>>
+    </section>
+
+    <section class="life-card">
+        <h2>Жильё</h2>
+        <<if $playerRental.status == "active">>
+            <p>Съёмная квартира · 50 000 ₽ в месяц.</p>
+            <p>Оплачено по: <<= $playerRental.paidThrough>></p>
+        <<elseif $playerRental.status == "overdue">>
+            <p class="life-warning">Аренда не оплачена. Срок оплаты: <<= setup.playerLife.formatMinute($playerRental.graceEndsAt)>></p>
+            <<link "Оплатить 50 000 ₽" "EmploymentCenter">><<run setup.playerLife.payRent(State.variables)>><</link>>
+        <<else>>
+            <p class="life-warning">Договор аренды прекращён. Повторная аренда стоит 50 000 ₽.</p>
+            <<link "Снять квартиру за 50 000 ₽" "EmploymentCenter">><<run setup.playerLife.rentAgain(State.variables)>><</link>>
+        <</if>>
+    </section>
+
+    <section class="life-card">
+        <h2>Вакансии</h2>
+        <<for _job range setup.playerLife.jobs(State.variables)>>
+            <article class="life-job">
+                <div>
+                    <h3><<= _job.title>><<if _job.isCurrent>> · сейчас здесь<</if>></h3>
+                    <p><<= _job.scheduleLabel>> · <<= _job.salary.toLocaleString("ru-RU")>> ₽/мес.</p>
+                    <<if !_job.available>><p class="life-muted"><<= _job.requirement>></p><</if>>
+                </div>
+                <<if _job.available>>
+                    <<link (_life.currentJob ? "Сменить работу" : "Устроиться") "EmploymentCenter">><<run setup.playerLife.hire(_job.id, State.variables)>><</link>>
+                <<else>>
+                    <span class="life-locked">Закрыто</span>
+                <</if>>
+            </article>
+        <</for>>
+    </section>
+
+    <section class="life-card life-progress">
+        <h2>Первые шаги</h2>
+        <p>Знакомство: <<= _life.quest.met ? "готово" : "не выполнено">></p>
+        <p>Полные смены: <<= _life.quest.shifts>> / 2</p>
+        <p>Награда после выполнения: 5 000 ₽.</p>
+    </section>
+
+    <footer class="life-footer">
+        <div class="life-actions">
+            <<link "Телефон" "Phone">><</link>>
+            <<link "К текущему месту" $player.info.currentLocation>><<set $canShowStatsBtn = true>><<set $gameSettings.allowSaves = true>><</link>>
+        </div>
+    </footer>
+</main>
+<</nobr>>

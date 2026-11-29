@@ -14,6 +14,12 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('vbModCheats',self.game)
   self.assertIn('Media/',self.game)
   self.assertIn('viceburg-ru-layer',self.game)
+  self.assertIn('viceburg-player-life',self.game)
+  self.assertIn('name="EmploymentCenter"',self.game)
+  create_player=(ROOT/'upstream/overrides/ApplyPlayerCreateSettings.twee').read_text(encoding='utf-8')
+  start_quest=(ROOT/'upstream/overrides/CreateStartQuest.twee').read_text(encoding='utf-8')
+  self.assertIn('<<include "CreateStartQuest">>',create_player)
+  self.assertIn('id: "first_steps"',start_quest)
  def test_localization_startup_skips_embedded_story_data(self):
   runtime=(ROOT/'tools/build_game.py').read_text()
   self.assertIn("for(const root of document.querySelectorAll('#passages,#ui-bar,#ui-dialog'))translate(root);",runtime)
@@ -135,11 +141,26 @@ class ProjectTests(unittest.TestCase):
   canonical_original=self.original.replace(b'\r\n',b'\n')
   self.assertEqual(hashlib.sha256(canonical_original).hexdigest(),json.loads((ROOT/'localization/progress.json').read_text())['source_sha256'])
   self.assertIn('vbModCheats',source); self.assertIn('vbModCaptureGeneration',source)
-  self.assertEqual(source.count('<tw-passagedata'),self.game.count('<tw-passagedata'))
   names=lambda text: re.findall(r'<tw-passagedata\b[^>]*\bname="([^"]+)"',text)
-  self.assertEqual(names(source),names(self.game))
+  added_passages=sorted((ROOT/'upstream/passages').glob('*.twee'))
+  self.assertEqual(source.count('<tw-passagedata')+len(added_passages),self.game.count('<tw-passagedata'))
+  self.assertEqual(names(source),names(self.game)[:len(names(source))])
+  self.assertEqual([path.stem for path in added_passages],names(self.game)[len(names(source)):])
   raw_passages=lambda text: re.findall(r'<tw-passagedata\b[^>]*>(.*?)</tw-passagedata>',text,re.S)
-  self.assertEqual(raw_passages(source),raw_passages(self.game))
+  original_passages=raw_passages(source)
+  built_passages=raw_passages(self.game)
+  overrides={path.stem for path in (ROOT/'upstream/overrides').glob('*.twee')}
+  for name,original,built in zip(names(source),original_passages,built_passages):
+   if name not in overrides:self.assertEqual(original,built,f'unexpected source change in passage {name}')
+  appended=built_passages[len(original_passages):]
+  self.assertEqual([html_lib.escape(path.read_text(encoding='utf-8').strip(),quote=False) for path in added_passages],appended)
+  self.assertTrue(overrides)
   media_paths=lambda text: re.findall(r'Media/[A-Za-z0-9_ ./()\-]+',text)
-  self.assertEqual(media_paths(source),media_paths(self.game))
+  replaced=overrides | {path.stem for path in added_passages}
+  def preserved_media_paths(text):
+   def remove_overridden(match):
+    passage_name=re.search(r'\bname="([^"]+)"',match.group(0)[:300])
+    return '' if passage_name and passage_name.group(1) in replaced else match.group(0)
+   return media_paths(re.sub(r'<tw-passagedata\b[^>]*>.*?</tw-passagedata>',remove_overridden,text,flags=re.S))
+  self.assertEqual(preserved_media_paths(source),preserved_media_paths(self.game))
 if __name__=='__main__':unittest.main()
