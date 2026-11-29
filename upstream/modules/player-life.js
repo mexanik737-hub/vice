@@ -75,6 +75,7 @@
       variables.playerLife = {
         version: 1,
         lastProcessedAt: current,
+        lastStaminaAt: current,
         contracts: [],
         rent: { lastDueMonth: '2026-03', evictedAt: null },
         paidMonths: [],
@@ -92,6 +93,7 @@
     if (!life.rent || typeof life.rent !== 'object') life.rent = { lastDueMonth: '2026-03', evictedAt: null };
     if (!life.quest || typeof life.quest !== 'object') life.quest = { met: false, shifts: 0, rewarded: false };
     if (!Number.isFinite(life.lastProcessedAt)) life.lastProcessedAt = current;
+    if (!Number.isFinite(life.lastStaminaAt)) life.lastStaminaAt = current;
     return life;
   }
 
@@ -185,6 +187,27 @@
       if (Number.isFinite(potency._value)) potency._value = value;
       else potency.value = value;
     } catch (_) { }
+  }
+
+  function recoverSexStamina(character, intervals) {
+    const potency = character?.status?.potency;
+    const current = Number(potency?.value ?? potency?._value);
+    const maximum = Number(character?.attributes?.sexStamina?.value ?? potency?.max ?? potency?._max);
+    if (!potency || !Number.isFinite(current) || !Number.isFinite(maximum)) return;
+    const next = Math.max(0, Math.min(maximum, current + intervals));
+    try { potency.value = next; }
+    catch (_) { if (Number.isFinite(potency._value)) potency._value = next; }
+  }
+
+  function recoverAllSexStamina(variables, life, now) {
+    if (now < life.lastStaminaAt) { life.lastStaminaAt = now; return; }
+    const intervals = Math.floor((now - life.lastStaminaAt) / 30);
+    if (intervals < 1) return;
+    life.lastStaminaAt += intervals * 30;
+    recoverSexStamina(variables.player, intervals);
+    for (const character of Array.isArray(variables.Characters) ? variables.Characters : []) {
+      if (character !== variables.player) recoverSexStamina(character, intervals);
+    }
   }
 
   function feminineSurname(surname) {
@@ -788,6 +811,7 @@
         const life = createLife(variables);
         const now = minuteAt(readDateTime(variables));
         processElapsedTime(variables, life, now);
+        recoverAllSexStamina(variables, life, now);
         updateNpcSchedules(variables, now);
         questProgress(variables, life);
       },

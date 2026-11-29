@@ -125,6 +125,28 @@ function gameAt(date, money = 1000) {
 }
 
 {
+  const { api, state } = gameAt([2026, 3, 1, 9, 0]);
+  state.player.status.potency = { value: 0, max: 3 };
+  state.player.attributes.sexStamina = { value: 3 };
+  state.Characters = [{
+    info: { id: 20, age: 25 }, gender: () => 'Female',
+    status: { potency: { value: 0, max: 4 } }, attributes: { sexStamina: { value: 4 } },
+  }];
+  api.sync(state);
+  state.dateTime = { year: 2026, month: 3, day: 1, hours: 9, minutes: 29 };
+  api.sync(state);
+  assert.equal(state.player.status.potency.value, 0, 'stamina does not recover before 30 game minutes');
+  state.dateTime.minutes = 30;
+  api.sync(state);
+  assert.equal(state.player.status.potency.value, 1);
+  assert.equal(state.Characters[0].status.potency.value, 1, 'NPC stamina also recovers every 30 game minutes');
+  state.dateTime = { year: 2026, month: 3, day: 1, hours: 12, minutes: 0 };
+  api.sync(state);
+  assert.equal(state.player.status.potency.value, 3, 'player stamina is capped at its current level');
+  assert.equal(state.Characters[0].status.potency.value, 4, 'NPC stamina is capped at its current level');
+}
+
+{
   const { api, state, setup } = gameAt([2026, 3, 1, 9, 0]);
   api.sync(state);
   state.dateTime = { year: 2026, month: 4, day: 1, hours: 9, minutes: 0 };
