@@ -24,13 +24,13 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('<<include "CreateStartQuest">>',create_player)
   self.assertIn('id: "first_steps"',start_quest)
  def test_localization_startup_skips_embedded_story_data(self):
-  runtime=(ROOT/'tools/build_game.py').read_text()
+  runtime=(ROOT/'tools/build_game.py').read_text(encoding='utf-8')
   self.assertIn("for(const root of document.querySelectorAll('#passages,#ui-bar,#ui-dialog'))translate(root);",runtime)
   self.assertNotIn('translate(document.documentElement)',runtime)
   self.assertIn('requestAnimationFrame(flush)',runtime)
  def test_translation_catalog_well_formed(self):
-  c=json.loads((ROOT/'localization/catalog/ru.json').read_text())
-  progress=json.loads((ROOT/'localization/progress.json').read_text())
+  c=json.loads((ROOT/'localization/catalog/ru.json').read_text(encoding='utf-8'))
+  progress=json.loads((ROOT/'localization/progress.json').read_text(encoding='utf-8'))
   self.assertEqual(c['meta']['language'],'ru')
   self.assertTrue(c['phrases'])
   self.assertTrue(all(isinstance(k,str) and isinstance(v,str) for k,v in c['phrases'].items()))
@@ -41,8 +41,8 @@ class ProjectTests(unittest.TestCase):
   self.assertTrue(faq)
   self.assertTrue(faq.issubset(c['phrases'].keys()), sorted(faq-set(c['phrases']))[:10])
  def test_android_is_offline_and_has_saf(self):
-  manifest=(ROOT/'android/app/src/main/AndroidManifest.xml').read_text()
-  activity=(ROOT/'android/app/src/main/java/ru/viceburg/offline/MainActivity.kt').read_text()
+  manifest=(ROOT/'android/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
+  activity=(ROOT/'android/app/src/main/java/ru/viceburg/offline/MainActivity.kt').read_text(encoding='utf-8')
   self.assertNotIn('android.permission.INTERNET',manifest)
   self.assertIn('ACTION_OPEN_DOCUMENT_TREE',activity)
   self.assertIn('shouldInterceptRequest',activity)
@@ -60,7 +60,7 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('Regex("^(\\\\d+)\\\\.mp4$", RegexOption.IGNORE_CASE)',activity)
   self.assertIn('ACTION_OPEN_DOCUMENT',activity)
  def test_game_media_request_patterns_are_supported(self):
-  source=html_lib.unescape((ROOT/'upstream/original/viceburg_mod_clean.html').read_text())
+  source=html_lib.unescape((ROOT/'upstream/original/viceburg_mod_clean.html').read_text(encoding='utf-8'))
   video=re.search(r'<<widget "Video">>(.*?)<</widget>>',source,re.S)
   self.assertIsNotNone(video)
   self.assertIn('<video controls autoplay muted playsinline',video.group(1))
@@ -127,7 +127,7 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('getMinutes()+20',cooldown.group(1))
   self.assertNotIn('getMinutes()+30',cooldown.group(1))
  def test_faq_localization_is_attached_to_existing_dom(self):
-  catalog=json.loads((ROOT/'localization/catalog/ru.json').read_text())
+  catalog=json.loads((ROOT/'localization/catalog/ru.json').read_text(encoding='utf-8'))
   self.assertIn('What is on the sidebar?',catalog['phrases'])
   self.assertIn('data-faq-label',self.game)
   self.assertIn("'data-faq-label'",self.game)
@@ -142,7 +142,7 @@ class ProjectTests(unittest.TestCase):
   source=(ROOT/'upstream/original/viceburg_mod_clean.html').read_text(encoding='utf-8')
   # Git checkout settings may convert LF to CRLF on Windows; hash the canonical LF form from the source manifest.
   canonical_original=self.original.replace(b'\r\n',b'\n')
-  self.assertEqual(hashlib.sha256(canonical_original).hexdigest(),json.loads((ROOT/'localization/progress.json').read_text())['source_sha256'])
+  self.assertEqual(hashlib.sha256(canonical_original).hexdigest(),json.loads((ROOT/'localization/progress.json').read_text(encoding='utf-8'))['source_sha256'])
   self.assertIn('vbModCheats',source); self.assertIn('vbModCaptureGeneration',source)
   names=lambda text: re.findall(r'<tw-passagedata\b[^>]*\bname="([^"]+)"',text)
   added_passages=sorted((ROOT/'upstream/passages').glob('*.twee'))

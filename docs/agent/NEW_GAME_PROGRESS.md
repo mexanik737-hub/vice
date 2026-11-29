@@ -40,7 +40,7 @@
 - `node tests/test_localization_runtime.cjs` — пройдено.
 - `node tests/test_media_runtime.cjs` — пройдено.
 - `node tests/test_cheats_runtime.cjs` — пройдено.
-- GitHub Actions [run 46285220986](https://github.com/mexanik737-hub/vice/actions/runs/46285220986) — сборка HTML, тесты проекта, рабочих смен, поездок и приглашения домой, сборка и загрузка APK прошли успешно. Артефакт `viceburg-intermediate-debug-apk` — 4 114 315 байт, доступен до 29 декабря 2026 года, 16:41 UTC.
+- GitHub Actions [run 46286963970](https://github.com/mexanik737-hub/vice/actions/runs/46286963970) — сборка HTML, 12 статических тестов, проверки локализации, Media, читов, смен, поездок, приглашения домой и рынка недвижимости, сборка и загрузка APK прошли успешно. Артефакт `viceburg-intermediate-debug-apk` — 4 117 915 байт, доступен до 29 декабря 2026 года, 17:00 UTC.
 
 ## Ещё не завершено
 
