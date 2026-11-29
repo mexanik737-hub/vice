@@ -4,12 +4,170 @@
   const CARS = Object.freeze([
     Object.freeze({ id: 'hatchback', name: 'ĞŸĞ¾Ğ´ĞµÑ€Ğ¶Ğ°Ğ½Ğ½Ñ‹Ğ¹ Ñ…ÑÑ‚Ñ‡Ğ±ĞµĞº', price: 800000, image: 'Media/Vehicles/hatchback.jpg', minutes: Object.freeze({ district: 10, city: 15, suburb: 30 }) }),
     Object.freeze({ id: 'sedan', name: 'Ğ¡ĞµĞ´Ğ°Ğ½', price: 2000000, image: 'Media/Vehicles/sedan.jpg', minutes: Object.freeze({ district: 8, city: 12, suburb: 25 }) }),
-    Object.freeze({ id: 'suv', name: 'Ğ’Ğ½ĞµĞ´Ğ¾ã®­¢G§²ÚîÆ­yÑÙ…É¥…‰±•Ì¹Á±…å•É1¥™”€„ôô€½‰©•Ğœ¤Ù…É¥…‰±•Ì¹Á±…å•É1¥™”€ôíôì(€€€±•ĞÑÉ…¹ÍÁ½ÉĞ€ôÙ…É¥…‰±•Ì¹Á±…å•É1¥™”¹ÑÉ…¹ÍÁ½ÉĞì(€€€¥˜€ …ÑÉ…¹ÍÁ½ÉĞñğÑåÁ•½˜ÑÉ…¹ÍÁ½ÉĞ€„ôô€½‰©•ĞœñğÉÉ…ä¹¥ÍÉÉ…ä¡ÑÉ…¹ÍÁ½ÉĞ¤¤ì(€€€€€ÑÉ…¹ÍÁ½ÉĞ€ôÙ…É¥…‰±•Ì¹Á±…å•É1¥™”¹ÑÉ…¹ÍÁ½ÉĞ€ôì½İ¹•‘…É%‘Ìèmt°…Ñ¥Ù•…É%è¹Õ±°°±…ÍÑ…É9½Ñ¥”è€œœôì(€€€ô(€€€¥˜€ …ÉÉ…ä¹¥ÍÉÉ…ä¡ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¤¤ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì€ômtì(€€€¥˜€¡ÑåÁ•½˜ÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”€„ôô€ÍÑÉ¥¹œœ¤ÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”€ô€œœì((€€€½¹ÍĞ±•…å=İ¹•€ôÉÉ…ä¹¥ÍÉÉ…ä¡Ù…É¥…‰±•Ì¹Á±…å•É…ÉÌ¤€üÙ…É¥…‰±•Ì¹Á±…å•É…ÉÌ€èmtì(€€€½¹ÍĞ±•…å%‘Ì€ô¹•ÜM•Ğ ¤ì(€€€™½È€¡½¹ÍĞ½±‘9…µ”½˜±•…å=İ¹•¤ì(€€€€€½¹ÍĞ¹…µ”€ôMÑÉ¥¹œ¡½±‘9…µ”¤¹Ñ½1½İ•É…Í” ¤ì(€€€€€¥˜€ ½½µÁ…Ññ¡…Ñ¡‰…¬¼¹Ñ•ÍĞ¡¹…µ”¤¤±•…å%‘Ì¹…‘ ¡…Ñ¡‰…¬œ¤ì(€€€€€•±Í”¥˜€ ½Í•‘…¹ñİ…½¸¼¹Ñ•ÍĞ¡¹…µ”¤¤±•…å%‘Ì¹…‘ Í•‘…¸œ¤ì(€€€€€•±Í”¥˜€ ½ÍÕÙñÁ¥­ÕÁñÍÕÁ•É…ÉñÍÁ½ÉÑÍñµÕÍ±•ñ½¹Ù•ÉÑ¥‰±•ñ±ÕáÕÉåñ•±•ÑÉ¥Œ¼¹Ñ•ÍĞ¡¹…µ”¤¤±•…å%‘Ì¹…‘ ÍÕØœ¤ì(€€€ô(€€€™½È€¡½¹ÍĞ…È½˜IL¤ì(€€€€€¥˜€ ¡±•…å=İ¹•¹¥¹±Õ‘•Ì¡…È¹¹…µ”¤ñğ±•…å%‘Ì¹¡…Ì¡…È¹¥¤¤€˜˜€…ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡…È¹¥¤¤ì(€€€€€€€ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹ÁÕÍ ¡…È¹¥¤ì(€€€€€€€¥˜€ …±•…å=İ¹•¹¥¹±Õ‘•Ì¡…È¹¹…µ”¤¤ÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”€ôƒBsBÃF#BãB÷BÀƒBãBÜƒFFBÃFBûBÏBøƒFBûFFBÃB÷B×B÷BãF<ƒBÿB×FB×B÷B×FB×B÷BÀƒBÈƒB÷BûBËF/BäƒBÃBËFBûBÿBÃFBèèƒ
-¬‘í…È¹¹…µ•÷
-ì¹€ì(€€€€€ô(€€€ô(€€€ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì€ôl¸¸¹¹•ÜM•Ğ¡ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹™¥±Ñ•È¡¥€ôø5=1}	e}%¹¡…Ì¡¥¤¤¥tì(€€€¥˜€ …ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%¤¤ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%€ôÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘ÍlÁtñğ¹Õ±°ì(€€€É•ÑÕÉ¸ÑÉ…¹ÍÁ½ÉĞì(€ô((€™Õ¹Ñ¥½¸…Ñ¥Ù•…È¡Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞÑÉ…¹ÍÁ½ÉĞ€ô•ÑQÉ…¹ÍÁ½ÉĞ¡Ù…É¥…‰±•Ì¤ì(€€€É•ÑÕÉ¸ÑÉ…¹ÍÁ½ÉĞ€ü5=1}	e}%¹•Ğ¡ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%¤ñğ¹Õ±°€è¹Õ±°ì(€ô((€™Õ¹Ñ¥½¸•Ñ…ÉÌ¡Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞÑÉ…¹ÍÁ½ÉĞ€ô•ÑQÉ…¹ÍÁ½ÉĞ¡Ù…É¥…‰±•Ì¤ì(€€€É•ÑÕÉ¸IL¹µ…À¡…È€ôø€¡ì€¸¸¹…È°µ¥¹ÕÑ•Ìèì€¸¸¹…È¹µ¥¹ÕÑ•Ìô°½İ¹•è€„…ÑÉ…¹ÍÁ½ÉĞü¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡…È¹¥¤°…Ñ¥Ù”èÑÉ…¹ÍÁ½ÉĞü¹…Ñ¥Ù•…É%€ôôô…È¹¥ô¤¤ì(€ô((€™Õ¹Ñ¥½¸‰Õå…È¡¥°Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞÑÉ…¹ÍÁ½ÉĞ€ô•ÑQÉ…¹ÍÁ½ÉĞ¡Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞ…È€ô5=1}	e}%¹•Ğ¡¥¤ì(€€€½¹ÍĞ™…¥°€ôµ•ÍÍ…”€ôø€¡ì½¬è™…±Í”°µ¥¹ÕÑ•Ìè€À°µ•ÍÍ…”°ÍÑ…ÉÑÍ1…¹…EÕ•ÍĞè™…±Í”ô¤ì(€€€¥˜€ …ÑÉ…¹ÍÁ½ÉĞñğ€……Èñğ€…Ù…É¥…‰±•Ì¹Á±…å•È¤É•ÑÕÉ¸™…¥° ŸBwBÔƒFBÓBÃBïBûFF0ƒBûFBûFBóBãFF0ƒBÿBûBëFBÿBëF¸œ¤ì(€€€¥˜€¡ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡…È¹¥¤¤É•ÑÕÉ¸™…¥° ŸB·FBÀƒBóBÃF#BãB÷BÀƒFBÛBÔƒB×FFF0ƒBÈƒBÏBÃFBÃBÛBÔ¸œ¤ì(€€€½¹ÍĞµ½¹•ä€ô9Õµ‰•È¡Ù…É¥…‰±•Ì¹Á±…å•È¹µ½¹•ä¤ì(€€€¥˜€ …9Õµ‰•È¹¥Í¥¹¥Ñ”¡µ½¹•ä¤ñğµ½¹•ä€ğ…È¹ÁÉ¥”¤É•ÑÕÉ¸™…¥°¡ƒBSBïF<ƒBÿBûBëFBÿBëBàƒB÷FBÛB÷Bø€‘í…È¹ÁÉ¥”¹Ñ½1½…±•MÑÉ¥¹œ ÉÔµITœ¥ôƒŠ
-ô¹€¤ì((€€€Ù…É¥…‰±•Ì¹Á±…å•È¹µ½¹•ä€ôµ½¹•ä€´…È¹ÁÉ¥”ì(€€€ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹ÁÕÍ ¡…È¹¥¤ì(€€€Ù…É¥…‰±•Ì¹Á±…å•É…ÉÌ€ôÉÉ…ä¹¥ÍÉÉ…ä¡Ù…É¥…‰±•Ì¹Á±…å•É…ÉÌ¤€üÙ…É¥…‰±•Ì¹Á±…å•É…ÉÌ€èmtì(€€€¥˜€ …Ù…É¥…‰±•Ì¹Á±…å•É…ÉÌ¹¥¹±Õ‘•Ì¡…È¹¹…µ”¤¤Ù…É¥…‰±•Ì¹Á±…å•É…ÉÌ¹ÁÕÍ ¡…È¹¹…µ”¤ì(€€€¥˜€ …ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%¤ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%€ô…È¹¥ì(€€€ÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”€ôƒBkFBÿBïB×BôƒBÃBËFBûBóBûBÇBãBïF0ƒ
-¬‘í…È¹¹…µ•÷
-ìƒBßBÀ€‘í…È¹ÁÉ¥”¹Ñ½1½…±•MÑÉ¥¹œ ÉÔµITœ¥ôƒŠ
-ô¹€ì(€€€Ù…É¥…‰±•Ì¹Á±…å•É1¥™”¹µ½¹•å)½ÕÉ¹…°€ôÉÉ…ä¹¥ÍÉÉ…ä¡Ù…É¥…‰±•Ì¹Á±…å•É1¥™”¹µ½¹•å)½ÕÉ¹…°¤€üÙ…É¥…‰±•Ì¹Á±…å•É1¥™”¹µ½¹•å)½ÕÉ¹…°€èmtì(€€€Ù…É¥…‰±•Ì¹Á±…å•É1¥™”¹µ½¹•å)½ÕÉ¹…°¹ÁÕÍ ¡ì…ĞèÉ•…‘5¥¹ÕÑ”¡Ù…É¥…‰±•Ì¤°ÑåÁ”è€Ù•¡¥±”œ°…µ½Õ¹Ğè€µ…È¹ÁÉ¥”°Ù•¡¥±•%è…È¹¥ô¤ì(€€€É•ÑÕÉ¸ì½¬èÑÉÕ”°µ¥¹ÕÑ•Ìè€ÄÔ°µ•ÍÍ…”èÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”°ÍÑ…ÉÑÍ1…¹…EÕ•ÍĞè…È¹¥€ôôô€ÍÕØœôì(€ô((€™Õ¹Ñ¥½¸Í•±•Ñ…È¡¥°Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞÑÉ…¹ÍÁ½ÉĞ€ô•ÑQÉ…¹ÍÁ½ÉĞ¡Ù…É¥…‰±•Ì¤ì(€€€¥˜€ …ÑÉ…¹ÍÁ½ÉĞñğ€…5=1}	e}%¹¡…Ì¡¥¤ñğ€…ÑÉ…¹ÍÁ½ÉĞ¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡¥¤¤É•ÑÕÉ¸™…±Í”ì(€€€ÑÉ…¹ÍÁ½ÉĞ¹…Ñ¥Ù•…É%€ô¥ì(€€€ÑÉ…¹ÍÁ½ÉĞ¹±…ÍÑ…É9½Ñ¥”€ôƒBSBïF<ƒBÿBûB×BßBÓBûBèƒBËF/BÇFBÃBôƒBÃBËFBûBóBûBÇBãBïF0ƒ
-¬‘í5=1}	e}%¹•Ğ¡¥¤¹¹…µ•÷
-ì¹€ì(€€€É•ÑÕÉ¸ÑÉÕ”ì(€ô((€™Õ¹Ñ¥½¸¡…Í…È¡¥°Ù…É¥…‰±•Ì¤ì(€€€É•ÑÕÉ¸€„…•ÑQÉ…¹ÍÁ½ÉĞ¡Ù…É¥…‰±•Ì¤ü¹½İ¹•‘…É%‘Ì¹¥¹±Õ‘•Ì¡¥¤ì(€ô((€™Õ¹Ñ¥½¸‘¥ÍÑÉ¥Ñ=˜¡±½…Ñ¥½¸¤ì(€€€¥˜€¡ÑåÁ•½˜±½…Ñ¥½¸€„ôô€ÍÑÉ¥¹œœ¤É•ÑÕÉ¸¹Õ±°ì(€€€¥˜€¡%MQI%Q}	e}1=Q%=9m±½…Ñ¥½¹t¤É•ÑÕÉ¸%MQI%Q}	e}1=Q%=9m±½…Ñ¥½¹tì(€€€¥˜€ ½x¡A±…å•É}ñ1¥Ù¥¹}ñ	•‘É½½µ}ñ-¥Ñ¡•¹}ñ	…Ñ¡É½½µ|¤¸©A!½µ”¼¹Ñ•ÍĞ¡±½…Ñ¥½¸¤ñğ€½Á…ÉÑµ•¹Ğ¼¹Ñ•ÍĞ¡±½…Ñ¥½¸¤¤É•ÑÕÉ¸€É•Í¥‘•¹Ñ¥…°œì(€€€¥˜€ ½x¡Y¥±±…ñMÕ‰ÕÉ‰ñ½Õ¹ÑÉåñÍÑ…Ñ•ñ=ÕÑÍ­¥ÉÑÌ¤½¤¹Ñ•ÍĞ¡±½…Ñ¥½¸¤¤É•ÑÕÉ¸€ÍÕ‰ÕÉˆœì(€€€É•ÑÕÉ¸¹Õ±°ì(€ô((€™Õ¹Ñ¥½¸É½ÕÑ•	…¹¡™É½´°Ñ¼¤ì(€€€¥˜€¡™É½´€ôôôÑ¼¤É•ÑÕÉ¸€Í…µ”œì(€€€½¹ÍĞ™É½µ¥ÍÑÉ¥Ğ€ô‘¥ÍÑÉ¥Ñ=˜¡™É½´¤ì(€€€½¹ÍĞÑ½¥ÍÑÉ¥Ğ€ô‘¥ÍÑÉ¥Ñ=˜¡Ñ¼¤ì(€€€¥˜€¡™É½µ¥ÍÑÉ¥Ğ€˜˜™É½µ¥ÍÑÉ¥Ğ€ôôôÑ½¥ÍÑÉ¥Ğ¤É•ÑÕÉ¸€‘¥ÍÑÉ¥Ğœì(€€€¥˜€¡™É½µ¥ÍÑÉ¥Ğ€ôôô€ÍÕ‰ÕÉˆœñğÑ½¥ÍÑÉ¥Ğ€ôôô€ÍÕ‰ÕÉˆœ¤É•ÑÕÉ¸€ÍÕ‰ÕÉˆœì(€€€É•ÑÕÉ¸€¥Ñäœì(€ô((€™Õ¹Ñ¥½¸ÑÉ…Ù•±5¥¹ÕÑ•Ì¡™É½´°Ñ¼°µ½‘”°Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞ‰…¹€ôÉ½ÕÑ•	…¹¡™É½´°Ñ¼¤ì(€€€¥˜€¡‰…¹€ôôô€Í…µ”œ¤É•ÑÕÉ¸€Àì(€€€½¹ÍĞ…È€ôµ½‘”€ôôô€…Èœ€ü…Ñ¥Ù•…È¡Ù…É¥…‰±•ÌñğÕÉÉ•¹ÑMÑ…Ñ” ¤¤€è¹Õ±°ì(€€€¥˜€¡…È¤É•ÑÕÉ¸‰…¹€ôôô€‘¥ÍÑÉ¥Ğœ€ü…È¹µ¥¹ÕÑ•Ì¹‘¥ÍÑÉ¥Ğ€è‰…¹€ôôô€ÍÕ‰ÕÉˆœ€ü…È¹µ¥¹ÕÑ•Ì¹ÍÕ‰ÕÉˆ€è…È¹µ¥¹ÕÑ•Ì¹¥Ñäì(€€€É•ÑÕÉ¸‰…¹€ôôô€‘¥ÍÑÉ¥Ğœ€ü€ÄÔ€è‰…¹€ôôô€ÍÕ‰ÕÉˆœ€ü€ØÀ€è€ÌÀì(€ô((€™Õ¹Ñ¥½¸É•…‘5¥¹ÕÑ”¡Ù…É¥…‰±•Ì¤ì(€€€½¹ÍĞ‘Ğ€ôÙ…É¥…‰±•Ìü¹‘…Ñ•Q¥µ”ì(€€€¥˜€ …‘Ğ¤É•ÑÕÉ¸€Àì(€€€½¹ÍĞÙ…±Õ”€ô€¡ÁÕ‰±¥9…µ”°ÁÉ¥Ù…Ñ•9…µ”°™…±±‰…¬¤€ôø9Õµ‰•È¹¥Í¥¹¥Ñ”¡‘ÑmÁÕ‰±¥9…µ•t¤€ü‘ÑmÁÕ‰±¥9…µ•t€è9Õµ‰•È¹¥Í¥¹¥Ñ”¡‘ÑmÁÉ¥Ù…Ñ•9…µ•t¤€ü‘ÑmÁÉ¥Ù…Ñ•9…µ•t€è™…±±‰…¬ì(€€€É•ÑÕÉ¸5…Ñ ¹™±½½È¡…Ñ”¹UQ¡Ù…±Õ” å•…Èœ°€}å•…Èœ°€ÈÀÈØ¤°Ù…±Õ” µ½¹Ñ œ°€}µ½¹Ñ œ°€Ì¤€´€Ä°Ù…±Õ” ‘…äœ°€}‘…äœ°€Ä¤°Ù…±Õ” ¡½ÕÉÌœ°€}¡½ÕÉÌœ°€ä¤°Ù…±Õ” µ¥¹ÕÑ•Ìœ°€}µ¥¹ÕÑ•Ìœ°€À¤¤€¼€ØÀÀÀÀ¤ì(€ô((€™Õ¹Ñ¥½¸¥¹ÍÑ…±° ¤ì(€€€½¹ÍĞÍ•ÑÕÀ€ôİ¥¹‘½Ü¹Í•ÑÕÀñğİ¥¹‘½Ü¹MÕ…ÉÕ‰”ü¹Í•ÑÕÀì(€€€¥˜€ …Í•ÑÕÀ¤É•ÑÕÉ¸™…±Í”ì(€€€¥˜€¡Í•ÑÕÀ¹Á±…å•ÉQÉ…Ù•°ü¹}}Ù¥•‰ÕÉY•ÉÍ¥½¸€ôôô€Ä¤É•ÑÕÉ¸ÑÉÕ”ì((€€€½¹ÍĞ½É¥¥¹…±AÕÉ¡…Í”€ôÍ•ÑÕÀ¹ÁÕÉ¡…Í•…Èì(€€€½¹ÍĞ½É¥¥¹…±I¥‘”€ôÍ•ÑÕÀ¹•Ñ=İ¹•‘…ÉI¥‘”ì(€€€½¹ÍĞ½É¥¥¹…±=™™•ÉI¥‘•¡…¹”€ôÍ•ÑÕÀ¹½™™•ÉI¥‘•¡…¹”ì(€€€½¹ÍĞ…Á¤€ôì(€€€€€}}Ù¥•‰ÕÉY•ÉÍ¥½¸è€Ä°(€€€€€…Ñ…±½œèIL°(€€€€€…Ñ¥Ù•…È°(€€€€€•Ñ…ÉÌ°(€€€€€‰Õå…È°(€€€€€Í•±•Ñ…È°(€€€€€¡…Í…È°(€€€€€ÑÉ…Ù•±5¥¹ÕÑ•Ì°(€€€€€¹½Éµ…±¥é•5½‘”è€¡µ½‘”°Ù…É¥…‰±•Ì€ôÕÉÉ•¹ÑMÑ…Ñ” ¤¤€ôøµ½‘”€ôôô€…Èœ€˜˜…Ñ¥Ù•…È¡Ù…É¥…‰±•Ì¤€ü€…Èœ€è€İ…±¬œ°(€€€ôì(€€€Í•ÑÕÀ¹Á±…å•ÉQÉ…Ù•°€ô…Á¤ì(€€€Í•ÑÕÀ¹…É…Ñ…±½œ€ôILì(€€€Í•ÑÕÀ¹ÁÕÉ¡…Í•…È€ô™Õ¹Ñ¥½¸€¡¥°Ù…É¥…‰±•Ì€ôÕÉÉ•¹ÑMÑ…Ñ” ¤¤ì(€€€€€¥˜€¡5=1}	e}%¹¡…Ì¡¥¤¤É•ÑÕÉ¸‰Õå…È¡¥°Ù…É¥…‰±•Ì¤ì(€€€€€É•ÑÕÉ¸ÑåÁ•½˜½É¥¥¹…±AÕÉ¡…Í”€ôôô€™Õ¹Ñ¥½¸œ€ü½É¥¥¹…±AÕÉ¡…Í”¹…±°¡Ñ¡¥Ì°¥°Ù…É¥…‰±•Ì¤€èì½¬è™…±Í”°µ•ÍÍ…”è€ŸB·FBÀƒBóBûBÓB×BïF0ƒB÷B×BÓBûFFFBÿB÷BÀ¸œ°ÍÑ…ÉÑÍ1…¹…EÕ•ÍĞè™…±Í”ôì(€€€ôì(€€€Í•ÑÕÀ¹•Ñ=İ¹•‘…ÉI¥‘”€ô™Õ¹Ñ¥½¸€¡½İ¹•‘…ÉÌ¤ì(€€€€€½¹ÍĞÙ…ÉÌ€ôÕÉÉ•¹ÑMÑ…Ñ” ¤ì(€€€€€½¹ÍĞ…È€ô…Ñ¥Ù•…È¡Ù…ÉÌ¤ñğIL¹™¥¹¡¥Ñ•´€ôøÉÉ…ä¹¥ÍÉÉ…ä¡½İ¹•‘…ÉÌ¤€˜˜½İ¹•‘…ÉÌ¹¥¹±Õ‘•Ì¡¥Ñ•´¹¹…µ”¤¤ì(€€€€€¥˜€¡…È¤É•ÑÕÉ¸ì¹…µ”è…È¹¹…µ”°‰…Í•¡…¹”è€À°™É¥•¹‘Í¡¥Àè€Àôì(€€€€€É•ÑÕÉ¸ÑåÁ•½˜½É¥¥¹…±I¥‘”€ôôô€™Õ¹Ñ¥½¸œ€ü½É¥¥¹…±I¥‘”¹…±°¡Ñ¡¥Ì°½İ¹•‘…ÉÌ¤€èì¹…µ”è€ŸBCBËFBûBóBûBÇBãBïF0œ°‰…Í•¡…¹”è€À°™É¥•¹‘Í¡¥Àè€Àôì(€€€ôì(€€€¥˜€¡ÑåÁ•½˜½É¥¥¹…±=™™•ÉI¥‘•¡…¹”€ôôô€™Õ¹Ñ¥½¸œ¤ì(€€€€€Í•ÑÕÀ¹½™™•ÉI¥‘•¡…¹”€ô™Õ¹Ñ¥½¸€¡¹ÁŒ°Á±…å•È¤ì(€€€€€€€¥˜€ ……Ñ¥Ù•…È¡ÕÉÉ•¹ÑMÑ…Ñ” ¤¤¤É•ÑÕÉ¸½É¥¥¹…±=™™•ÉI¥‘•¡…¹”¹…±°¡Ñ¡¥Ì°¹ÁŒ°Á±…å•È¤ì(€€€€€€€½¹ÍĞÉ•±…Ñ¥½¹Í¡¥À€ôÁ±…å•Èü¹•ÑI•±…Ñ¥½¹Í¡¥Àü¸¡¹ÁŒü¹¥¹™¼ü¹¥°™…±Í”¤ì(€€€€€€€½¹ÍĞ™É¥•¹‘Í¡¥À€ô9Õµ‰•È¡É•±…Ñ¥½¹Í¡¥Àü¹µ•ÑÉ¥Ìü¹™É¥•¹‘Í¡¥À¤ñğ€Àì(€€€€€€€É•ÑÕÉ¸5…Ñ ¹µ…à À°5…Ñ ¹µ¥¸ ÄÀÀ°€ÄÀ€¬5…Ñ ¹É½Õ¹¡™É¥•¹‘Í¡¥À€¼€È¤¤¤ì(€€€€€ôì(€€€ô(€€€É•ÑÕÉ¸ÑÉÕ”ì(€ô((€¥¹ÍÑ…±° ¤ì(€‘½Õµ•¹Ğ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È œéÍÑ½ÉåÉ•…‘äœ°¥¹ÍÑ…±°°ì½¹”èÑÉÕ”ô¤ì(€‘½Õµ•¹Ğ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È œéÁ…ÍÍ…•‘¥ÍÁ±…äœ°¥¹ÍÑ…±°¤ì)ô¤ ¤ì(
+    Object.freeze({ id: 'suv', name: 'Ğ’Ğ½ĞµĞ´Ğ¾Ñ€Ğ¾Ğ¶Ğ½Ğ¸Ğº', price: 3500000, image: 'Media/Vehicles/suv.jpg', minutes: Object.freeze({ district: 10, city: 15, suburb: 20 }) }),
+  ]);
+
+  const DISTRICT_BY_LOCATION = Object.freeze({
+    ResidentialArea: 'residential', Oak_Street: 'residential', OakStreet_Neighborhood: 'residential',
+    Player_Bedroom_PHome: 'residential', Living_Room_PHome: 'residential', Bedroom_Apartments: 'residential', LivingRoom_Apartments: 'residential',
+    Campus: 'education', College: 'education', University: 'education',
+    Business_District: 'trade', Mall: 'trade', Diner: 'trade', Cafe: 'trade', Restaurant: 'trade', CarDealership: 'trade', EmploymentCenter: 'trade', RealEstate: 'trade', Bank: 'trade', Pharmacy: 'trade', ClothingStore: 'trade',
+    Downtown: 'central', Port: 'central', Harbor: 'central', SR_SkidRow: 'central', SkidRow: 'central',
+    EntertainmentDistrict: 'nightlife', RedLightDistrict: 'nightlife', Nightclub_Entry: 'nightlife', Nightclub: 'nightlife', Brothel: 'nightlife',
+    Villa: 'suburb', Suburb: 'suburb', CountryHouse: 'suburb', Estate: 'suburb',
+  });
+  const MODEL_BY_ID = new Map(CARS.map(car => [car.id, car]));
+
+  function currentState() {
+    return window.SugarCube?.State?.variables || window.State?.variables || null;
+  }
+
+  function getTransport(variables) {
+    if (!variables || typeof variables !== 'object') return null;
+    if (!variables.playerLife || typeof variables.playerLife !== 'object') variables.playerLife = {};
+    let transport = variables.playerLife.transport;
+    if (!transport || typeof transport !== 'object' || Array.isArray(transport)) {
+      transport = variables.playerLife.transport = { ownedCarIds: [], activeCarId: null, lastCarNotice: '' };
+    }
+    if (!Array.isArray(transport.ownedCarIds)) transport.ownedCarIds = [];
+    if (typeof transport.lastCarNotice !== 'string') transport.lastCarNotice = '';
+
+    const legacyOwned = Array.isArray(variables.playercars) ? variables.playercars : [];
+    const legacyIds = new Set();
+    for (const oldName of legacyOwned) {
+      const name = String(oldName).toLowerCase();
+      if (/compact|hatchback/.test(name)) legacyIds.add('hatchback');
+      else if (/sedan|wagon/.test(name)) legacyIds.add('sedan');
+      else if (/suv|pickup|supercar|sports|muscle|convertible|luxury|electric/.test(name)) legacyIds.add('suv');
+    }
+    for (const car of CARS) {
+      if ((legacyOwned.includes(car.name) || legacyIds.has(car.id)) && !transport.ownedCarIds.includes(car.id)) {
+        transport.ownedCarIds.push(car.id);
+        if (!legacyOwned.includes(car.name)) transport.lastCarNotice = `ĞœĞ°ÑˆĞ¸Ğ½Ğ° Ğ¸Ğ· ÑÑ‚Ğ°Ñ€Ğ¾Ğ³Ğ¾ ÑĞ¾Ñ…Ñ€Ğ°Ğ½ĞµĞ½Ğ¸Ñ Ğ¿ĞµÑ€ĞµĞ½ĞµÑĞµĞ½Ğ° Ğ² Ğ½Ğ¾Ğ²Ñ‹Ğ¹ Ğ°Ğ²Ñ‚Ğ¾Ğ¿Ğ°Ñ€Ğº: Â«${car.name}Â».`;
+      }
+    }
+    transport.ownedCarIds = [...new Set(transport.ownedCarIds.filter(id => MODEL_BY_ID.has(id)))];
+    if (!transport.ownedCarIds.includes(transport.activeCarId)) transport.activeCarId = transport.ownedCarIds[0] || null;
+    return transport;
+  }
+
+  function activeCar(variables) {
+    const transport = getTransport(variables);
+    return transport ? MODEL_BY_ID.get(transport.activeCarId) || null : null;
+  }
+
+  function getCars(variables) {
+    const transport = getTransport(variables);
+    return CARS.map(car => ({ ...car, minutes: { ...car.minutes }, owned: !!transport?.ownedCarIds.includes(car.id), active: transport?.activeCarId === car.id }));
+  }
+
+  function buyCar(id, variables) {
+    const transport = getTransport(variables);
+    const car = MODEL_BY_ID.get(id);
+    const fail = message => ({ ok: false, minutes: 0, message, startsLanaQuest: false });
+    if (!transport || !car || !variables.player) return fail('ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ¾Ñ„Ğ¾Ñ€Ğ¼Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾ĞºÑƒĞ¿ĞºÑƒ.');
+    if (transport.ownedCarIds.includes(car.id)) return fail('Ğ­Ñ‚Ğ° Ğ¼Ğ°ÑˆĞ¸Ğ½Ğ° ÑƒĞ¶Ğµ ĞµÑÑ‚ÑŒ Ğ² Ğ³Ğ°Ñ€Ğ°Ğ¶Ğµ.');
+    const money = Number(variables.player.money);
+    if (!Number.isFinite(money) || money < car.price) return fail(`Ğ”Ğ»Ñ Ğ¿Ğ¾ĞºÑƒĞ¿ĞºĞ¸ Ğ½ÑƒĞ¶Ğ½Ğ¾ ${car.price.toLocaleString('ru-RU')} â‚½.`);
+
+    variables.player.money = money - car.price;
+    transport.ownedCarIds.push(car.id);
+    variables.playercars = Array.isArray(variables.playercars) ? variables.playercars : [];
+    if (!variables.playercars.includes(car.name)) variables.playercars.push(car.name);
+    if (!transport.activeCarId) transport.activeCarId = car.id;
+    transport.lastCarNotice = `ĞšÑƒĞ¿Ğ»ĞµĞ½ Ğ°Ğ²Ñ‚Ğ¾Ğ¼Ğ¾Ğ±Ğ¸Ğ»ÑŒ Â«${car.name}Â» Ğ·Ğ° ${car.price.toLocaleString('ru-RU')} â‚½.`;
+    variables.playerLife.moneyJournal = Array.isArray(variables.playerLife.moneyJournal) ? variables.playerLife.moneyJournal : [];
+    variables.playerLife.moneyJournal.push({ at: readMinute(variables), type: 'vehicle', amount: -car.price, vehicleId: car.id });
+    return { ok: true, minutes: 15, message: transport.lastCarNotice, startsLanaQuest: car.id === 'suv' };
+  }
+
+  function selectCar(id, variables) {
+    const transport = getTransport(variables);
+    if (!transport || !MODEL_BY_ID.has(id) || !transport.ownedCarIds.includes(id)) return false;
+    transport.activeCarId = id;
+    transport.lastCarNotice = `Ğ”Ğ»Ñ Ğ¿Ğ¾ĞµĞ·Ğ´Ğ¾Ğº Ğ²Ñ‹Ğ±Ñ€Ğ°Ğ½ Ğ°Ğ²Ñ‚Ğ¾Ğ¼Ğ¾Ğ±Ğ¸Ğ»ÑŒ Â«${MODEL_BY_ID.get(id).name}Â».`;
+    return true;
+  }
+
+  function hasCar(id, variables) {
+    return !!getTransport(variables)?.ownedCarIds.includes(id);
+  }
+
+  function districtOf(location) {
+    if (typeof location !== 'string') return null;
+    if (DISTRICT_BY_LOCATION[location]) return DISTRICT_BY_LOCATION[location];
+    if (/^(Player_|Living_|Bedroom_|Kitchen_|Bathroom_).*PHome/.test(location) || /Apartment/.test(location)) return 'residential';
+    if (/^(Villa|Suburb|Country|Estate|Outskirts)/i.test(location)) return 'suburb';
+    return null;
+  }
+
+  function routeBand(from, to) {
+    if (from === to) return 'same';
+    const fromDistrict = districtOf(from);
+    const toDistrict = districtOf(to);
+    if (fromDistrict && fromDistrict === toDistrict) return 'district';
+    if (fromDistrict === 'suburb' || toDistrict === 'suburb') return 'suburb';
+    return 'city';
+  }
+
+  function travelMinutes(from, to, mode, variables) {
+    const band = routeBand(from, to);
+    if (band === 'same') return 0;
+    const car = mode === 'car' ? activeCar(variables || currentState()) : null;
+    if (car) return band === 'district' ? car.minutes.district : band === 'suburb' ? car.minutes.suburb : car.minutes.city;
+    return band === 'district' ? 15 : band === 'suburb' ? 60 : 30;
+  }
+
+  function readMinute(variables) {
+    const dt = variables?.dateTime;
+    if (!dt) return 0;
+    const value = (publicName, privateName, fallback) => Number.isFinite(dt[publicName]) ? dt[publicName] : Number.isFinite(dt[privateName]) ? dt[privateName] : fallback;
+    return Math.floor(Date.UTC(value('year', '_year', 2026), value('month', '_month', 3) - 1, value('day', '_day', 1), value('hours', '_hours', 9), value('minutes', '_minutes', 0)) / 60000);
+  }
+
+  function install() {
+    const setup = window.setup || window.SugarCube?.setup;
+    if (!setup) return false;
+    if (setup.playerTravel?.__viceburgVersion === 1) return true;
+
+    const originalPurchase = setup.purchaseCar;
+    const originalRide = setup.getOwnedCarRide;
+    const originalOfferRideChance = setup.offerRideChance;
+    const api = {
+      __viceburgVersion: 1,
+      catalog: CARS,
+      activeCar,
+      getCars,
+      buyCar,
+      selectCar,
+      hasCar,
+      travelMinutes,
+      normalizeMode: (mode, variables = currentState()) => mode === 'car' && activeCar(variables) ? 'car' : 'walk',
+    };
+    setup.playerTravel = api;
+    setup.carCatalog = CARS;
+    setup.purchaseCar = function (id, variables = currentState()) {
+      if (MODEL_BY_ID.has(id)) return buyCar(id, variables);
+      return typeof originalPurchase === 'function' ? originalPurchase.call(this, id, variables) : { ok: false, message: 'Ğ­Ñ‚Ğ° Ğ¼Ğ¾Ğ´ĞµĞ»ÑŒ Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿Ğ½Ğ°.', startsLanaQuest: false };
+    };
+    setup.getOwnedCarRide = function (ownedCars) {
+      const vars = currentState();
+      const car = activeCar(vars) || CARS.find(item => Array.isArray(ownedCars) && ownedCars.includes(item.name));
+      if (car) return { name: car.name, baseChance: 0, friendship: 0 };
+      return typeof originalRide === 'function' ? originalRide.call(this, ownedCars) : { name: 'ĞĞ²Ñ‚Ğ¾Ğ¼Ğ¾Ğ±Ğ¸Ğ»ÑŒ', baseChance: 0, friendship: 0 };
+    };
+    if (typeof originalOfferRideChance === 'function') {
+      setup.offerRideChance = function (npc, player) {
+        if (!activeCar(currentState())) return originalOfferRideChance.call(this, npc, player);
+        const relationship = player?.getRelationship?.(npc?.info?.id, false);
+        const friendship = Number(relationship?.metrics?.friendship) || 0;
+        return Math.max(0, Math.min(100, 10 + Math.round(friendship / 2)));
+      };
+    }
+    return true;
+  }
+
+  install();
+  document.addEventListener(':storyready', install, { once: true });
+  document.addEventListener(':passagedisplay', install);
+})();
