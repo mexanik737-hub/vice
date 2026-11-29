@@ -1,0 +1,18 @@
+<<nobr>>
+    <<include "UpdateAll">>
+    <<SetBackground "Media/Locations/Downtown/CarDealership.jpg">>
+    <<ChatWithoutNPC "Лана" "Media/Characters/QuestChars/Other/Lana.jpg" "Выбирайте машину. Модели готовы к поездкам по городу и пригороду.">>
+    <<LockSettings>>
+    <<if !$playercars>><<set $playercars = []>><</if>>
+    <div id="dealership-catalog"><<include "CarDealer_Catalog">></div>
+    <<if setup.playerTravel.hasCar("suv")
+        && !$player.characterEvents.isEventRegistered($player.info.id, "LanaQuest1")
+        && !$player.characterEvents.isEventRegistered($player.info.id, "LanaQuest1Failed")>>
+        <div class="btn padding-top">
+            <<button "Поговорить с Ланой" "LanaQuest1_Start">><</button>>
+        </div>
+    <</if>>
+    <div class="btn padding-top">
+        <<button "Выйти" "CarDealership">><<LeaveInteractionSettings>><</button>>
+    </div>
+<</nobr>>

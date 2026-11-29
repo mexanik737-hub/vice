@@ -1,0 +1,34 @@
+<<nobr>>
+    <<set _activeCar = setup.playerTravel.activeCar()>>
+    <<if $travelMode !== "car">><<set $travelMode = "walk">><</if>>
+    <<if $travelMode === "car" && !_activeCar>><<set $travelMode = "walk">><</if>>
+    <<if $travelMode === "walk">>
+        <div id="walk-btn" class="btn non-interacting">
+            <<button '<img src="Media/Other/Walk.jpg" alt="Пешком" width="32" height="32">'>><</button>>
+        </div>
+    <<else>>
+        <div id="walk-btn" class="btn">
+            <<button '<img src="Media/Other/Walk.jpg" alt="Пешком" width="32" height="32">'>>
+                <<set $travelMode = "walk">><<include "Update_Travel_Mode_Buttons">>
+            <</button>>
+        </div>
+    <</if>>
+    <div id="bus-btn" hidden></div>
+    <<if _activeCar>>
+        <<if $travelMode === "car">>
+            <div id="car-btn" class="btn non-interacting">
+                <<button '<img src="Media/Other/Car.jpg" alt="Автомобиль" width="32" height="32">'>><</button>>
+            </div>
+        <<else>>
+            <div id="car-btn" class="btn">
+                <<button '<img src="Media/Other/Car.jpg" alt="Автомобиль" width="32" height="32">'>>
+                    <<set $travelMode = "car">><<include "Update_Travel_Mode_Buttons">>
+                <</button>>
+            </div>
+        <</if>>
+    <<else>>
+        <div id="car-btn" class="btn non-interacting">
+            <<button '<img src="Media/Other/Car.jpg" alt="Машина не куплена" width="32" height="32">'>><</button>>
+        </div>
+    <</if>>
+<</nobr>>

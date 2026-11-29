@@ -1,0 +1,46 @@
+<<nobr>>
+<<set $shouldHideBar = true>>
+<<run initializeNpcGenerationSettings()>>
+<<set $generateNumber = { students: 28, citizens: 18, familyMembers: 0 }>>
+<<set $gameSettings.ageRange = { students: { min: 18, max: 25 }, citizens: { min: 20, max: 60 } }>>
+<<set $gameSettings.genderDistribution = { Male: 10, Female: 90, Trans: 0 }>>
+<<set $gameSettings.sexualOrientationDistribution = { Straight: 100, Bi: 0, Homo: 0 }>>
+<<set $gameSettings.contentFilter = {
+    PlayerFeminization: false,
+    NPC_Activity: true,
+    maleXmale: false,
+    maleXfemale: true,
+    maleXshemale: false,
+    femaleXfemale: false,
+    femaleXshemale: false,
+    shemaleXshemale: false,
+    Cuckolding: true,
+    nonConsent: false
+}>>
+<<set $studentGenderArray = Array(26).fill("Female").concat(Array(2).fill("Male"))>>
+<<run (function(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } })($studentGenderArray)>>
+<<run $citizensGenderArray = Array(18).fill("Female")>>
+<<set $studetsSkinsArray = Array(28).fill("White")>>
+<<set $citizensSkinArray = Array(18).fill("White")>>
+<<run $studentSexPrefArray = $studentGenderArray.map(gender => gender == "Male" ? "Feminine" : "Manly")>>
+<<run $citizensSexPrefArray = Array(18).fill("Manly")>>
+
+<main class="vb-new-game">
+    <p class="vb-new-game__eyebrow">НОВОЕ ПРОХОЖДЕНИЕ</p>
+    <h1>Город начинается с тебя</h1>
+    <p class="vb-new-game__intro">Создай персонажа и начни самостоятельную жизнь в городе.</p>
+    <section class="vb-new-game__roster" aria-label="Население города">
+        <article><strong>60</strong><span>взрослых персонажей</span></article>
+        <article><strong>54 / 6</strong><span>женщины / мужчины</span></article>
+        <article><strong>30</strong><span>студентов: 27 женщин и 3 мужчины</span></article>
+        <article><strong>24</strong><span>офисы, магазины, услуги, клубы, фриланс и дом</span></article>
+        <article><strong>4</strong><span>персонажа криминальной группы</span></article>
+        <article><strong>2</strong><span>проститутки</span></article>
+    </section>
+    <p class="vb-new-game__note">Все персонажи совершеннолетние. Город включает 6 офисных работников, 4 продавцов, 4 сотрудника дневных услуг, 5 работников ночной сферы, 3 фрилансеров и 2 жителей без работы.</p>
+    <div class="vb-new-game__actions">
+        <div class="btn"><<button "Создать персонажа" "PlayerCreate">><</button>></div>
+        <div class="btn"><<button "Назад" "Start">><</button>></div>
+    </div>
+</main>
+<</nobr>>

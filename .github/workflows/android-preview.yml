@@ -2,7 +2,7 @@ name: Android preview APK
 
 on:
   push:
-    branches: [codex/viceburg-project]
+    branches: [codex/viceburg-project, codex/vice-v1-prototype, codex/viceburg-full-vice]
     paths:
       - 'android/**'
       - 'localization/**'
@@ -44,6 +44,14 @@ jobs:
         run: node tests/test_media_runtime.cjs
       - name: Cheat editor tests
         run: node tests/test_cheats_runtime.cjs
+      - name: New game life mechanics tests
+        run: node tests/test_life_runtime.cjs
+      - name: Vehicle ownership and travel tests
+        run: node tests/test_travel_runtime.cjs
+      - name: Unified home invitation tests
+        run: node tests/test_home_invitation_runtime.cjs
+      - name: Housing catalog tests
+        run: node tests/test_housing_runtime.cjs
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build debug APK

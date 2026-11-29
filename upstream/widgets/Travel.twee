@@ -1,0 +1,20 @@
+<<widget "Travel">>
+    <<capture _dest>>
+        <<set _label = String(_args[0] ?? "Перейти")>>
+        <<set _dest = _args[1]>>
+        <<set _cls = _args[2]>>
+        <<if $prison && $prison.inside>>
+            <div class="btn btn--tw-link non-interacting<<if _cls>> <<= _cls>><</if>>"><button disabled><<= _label>></button></div>
+        <<else>>
+            <div class="btn btn--tw-link<<if _cls>> <<= _cls>><</if>>">
+                <<button _label>>
+                    <<set _routeMode = setup.playerTravel.normalizeMode($travelMode)>>
+                    <<set _travelMinutes = setup.playerTravel.travelMinutes($player.info.currentLocation, _dest, _routeMode)>>
+                    <<set $travelMode = _routeMode>>
+                    <<SpendTime _travelMinutes>>
+                    <<goto _dest>>
+                <</button>>
+            </div>
+        <</if>>
+    <</capture>>
+<</widget>>

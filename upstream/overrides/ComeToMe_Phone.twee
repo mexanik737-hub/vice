@@ -1,0 +1,4 @@
+<<nobr>>
+<<set $playerHomeInviteReturn = "CallToCharacter">>
+<<goto "PlayerHomeInvitation">>
+<</nobr>>

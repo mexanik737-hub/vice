@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the offline HTML by injecting progressive Russian DOM text substitutions."""
 from __future__ import annotations
-import json, sys
+import html as html_lib
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,138 @@ source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'upstream/original/v
 out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'android/app/src/main/assets/game/index.html'
 catalog = ROOT / 'localization/catalog/ru.json'
 html = source.read_text(encoding='utf-8')
+overrides = ROOT / 'upstream/overrides'
+for passage_file in sorted(overrides.glob('*.twee')):
+    passage_name = passage_file.stem
+    pattern = re.compile(
+        r'(<tw-passagedata\b(?=[^>]*\bname="' + re.escape(passage_name) + r'")[^>]*>)'
+        r'(.*?)'
+        r'(</tw-passagedata>)',
+        re.DOTALL,
+    )
+    matches = list(pattern.finditer(html))
+    if len(matches) != 1:
+        raise SystemExit(f'Expected one source passage named {passage_name}; found {len(matches)}')
+    passage_body = html_lib.escape(passage_file.read_text(encoding='utf-8').strip(), quote=False)
+    html = pattern.sub(lambda match: match.group(1) + passage_body + match.group(3), html, count=1)
+
+custom_css = ROOT / 'upstream/overrides/custom-ui.css'
+if custom_css.is_file() and 'id="viceburg-custom-ui"' not in html:
+    head = '</head>'
+    if head not in html:
+        raise SystemExit('Expected closing </head> not found')
+    style = '<style id="viceburg-custom-ui">\n' + custom_css.read_text(encoding='utf-8') + '\n</style>\n'
+    html = html.replace(head, style + head, 1)
+
+passage_dir = ROOT / 'upstream/passages'
+if passage_dir.is_dir():
+    existing_names = set(re.findall(r'<tw-passagedata\b[^>]*\bname="([^"]+)"', html))
+    pid_values = [int(value) for value in re.findall(r'<tw-passagedata\b[^>]*\bpid="(\d+)"', html)]
+    next_pid = max(pid_values, default=0) + 1
+    appended = []
+    for passage_file in sorted(passage_dir.glob('*.twee')):
+        passage_name = passage_file.stem
+        if passage_name in existing_names:
+            raise SystemExit(f'New passage name already exists in source: {passage_name}')
+        body = html_lib.escape(passage_file.read_text(encoding='utf-8').strip(), quote=False)
+        appended.append(
+            f'<tw-passagedata pid="{next_pid}" name="{passage_name}" tags="" position="0,0" size="100,100">{body}</tw-passagedata>'
+        )
+        existing_names.add(passage_name)
+        next_pid += 1
+    if appended:
+        marker = '</tw-storydata>'
+        if marker not in html:
+            raise SystemExit('Expected closing </tw-storydata> not found')
+        html = html.replace(marker, '\n' + '\n'.join(appended) + '\n' + marker, 1)
+
+# SexPose's original arousal rules only increase the dominant partner when
+# their anatomy matches a limited set of poses. Ensure the player also gains
+# arousal during a sex turn when those legacy rules only increased the NPC.
+sex_pose_pattern = re.compile(
+    r'(<tw-passagedata\b(?=[^>]*\bname="SexPose")[^>]*>)(.*?)(</tw-passagedata>)',
+    re.DOTALL,
+)
+sex_pose_matches = list(sex_pose_pattern.finditer(html))
+if len(sex_pose_matches) != 1:
+    raise SystemExit(f'Expected one SexPose passage; found {len(sex_pose_matches)}')
+sex_pose_body = sex_pose_matches[0].group(2)
+pose_start = '&lt;&lt;include &quot;StretcHole&quot;&gt;&gt;'
+phase_marker = '/* Render phase bar AFTER horny increments'
+if sex_pose_body.count(pose_start) != 1 or sex_pose_body.count(phase_marker) != 1:
+    raise SystemExit('SexPose passage no longer matches the expected arousal insertion points')
+sex_pose_body = sex_pose_body.replace(
+    pose_start,
+    pose_start + '\n&lt;&lt;set _playerHornyAtPoseStart = getHornyVal($player.status.horny)&gt;&gt;',
+    1,
+)
+sex_pose_body = sex_pose_body.replace(
+    phase_marker,
+    '&lt;&lt;if getHornyVal($player.status.horny) &lt;= _playerHornyAtPoseStart&gt;&gt;\n'
+    '    &lt;&lt;run safeIncreaseHorny($player.status.horny, Random(10, 25))&gt;&gt;\n'
+    '&lt;&lt;/if&gt;&gt;\n\n' + phase_marker,
+    1,
+)
+html = sex_pose_pattern.sub(lambda match: match.group(1) + sex_pose_body + match.group(3), html, count=1)
+
+# SugarCube's TwineScript expression parser does not accept the bare State
+# global in <<set>>/<<if>> expressions. Keep State references inside JavaScript
+# macros intact, and qualify references in expression macros explicitly.
+def qualify_twinescript_state(match: re.Match[str]) -> str:
+    return match.group(0).replace('State.variables', 'SugarCube.State.variables')
+
+html = re.sub(
+    r'<<(?:set|if|elseif|switch|for|link|button)\b[^>]*>>',
+    qualify_twinescript_state,
+    html,
+)
+
+life_module = ROOT / 'upstream/modules/player-life.js'
+if life_module.is_file() and 'id="viceburg-player-life"' not in html:
+    marker = '</body>'
+    if marker not in html:
+        raise SystemExit('Expected closing </body> not found')
+    module = '<script id="viceburg-player-life">\n' + life_module.read_text(encoding='utf-8') + '\n</script>\n'
+    html = html.replace(marker, module + marker, 1)
+
+module_dir = ROOT / 'upstream/modules'
+for module_file in sorted(module_dir.glob('*.js')) if module_dir.is_dir() else []:
+    if module_file == life_module:
+        continue
+    module_id = 'viceburg-module-' + re.sub(r'[^a-z0-9-]', '-', module_file.stem.lower())
+    if f'id="{module_id}"' in html:
+        continue
+    marker = '</body>'
+    if marker not in html:
+        raise SystemExit('Expected closing </body> not found')
+    module = f'<script id="{module_id}">\n' + module_file.read_text(encoding='utf-8') + '\n</script>\n'
+    html = html.replace(marker, module + marker, 1)
+
+widget_dir = ROOT / 'upstream/widgets'
+widget_files = sorted(widget_dir.glob('*.twee')) if widget_dir.is_dir() else []
+if widget_files:
+    passage_pattern = re.compile(
+        r'(<tw-passagedata\b(?=[^>]*\bname="Widgets")[^>]*>)(.*?)(</tw-passagedata>)',
+        re.DOTALL,
+    )
+    passage_matches = list(passage_pattern.finditer(html))
+    if len(passage_matches) != 1:
+        raise SystemExit(f'Expected one Widgets passage for widget overrides; found {len(passage_matches)}')
+    widget_body = html_lib.unescape(passage_matches[0].group(2))
+    for widget_file in widget_files:
+        widget_name = widget_file.stem
+        pattern = re.compile(
+            r'<<widget\s+["\']' + re.escape(widget_name) + r'["\']\s*>>.*?<</widget>>',
+            re.DOTALL,
+        )
+        matches = list(pattern.finditer(widget_body))
+        if len(matches) != 1:
+            raise SystemExit(f'Expected one Widgets macro named {widget_name}; found {len(matches)}')
+        replacement = widget_file.read_text(encoding='utf-8').strip()
+        widget_body = pattern.sub(lambda _: replacement, widget_body, count=1)
+    escaped_widget_body = html_lib.escape(widget_body, quote=False)
+    html = passage_pattern.sub(lambda match: match.group(1) + escaped_widget_body + match.group(3), html, count=1)
+
 data = json.loads(catalog.read_text(encoding='utf-8'))
 mapping = json.dumps(data.get('phrases', {}), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 templates = json.dumps(data.get('templates', []), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

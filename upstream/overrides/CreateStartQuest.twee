@@ -1,0 +1,18 @@
+<<nobr>>
+<<if !$startQuestCreated && getQuestState("first_steps") == undefined>>
+    <<set _questList = [{
+        id: "first_steps",
+        title: "Первые шаги",
+        description: "Познакомьтесь с совершеннолетним персонажем другого пола и отработайте две полные смены.",
+        state: "active",
+        questType: "main",
+        tasks: [
+            { description: "Познакомиться с персонажем другого пола", completed: false },
+            { description: "Отработать первую полную смену", completed: false },
+            { description: "Отработать вторую полную смену", completed: false }
+        ]
+    }]
+    <<CreateQuest _questList true>>
+    <<set $startQuestCreated = true>>
+<</if>>
+<</nobr>>

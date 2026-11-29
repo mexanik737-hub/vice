@@ -1,0 +1,4 @@
+<<nobr>>
+<<set $playerHomeInviteReturn = setup.prepareInteractionReturnPassage()>>
+<<goto "PlayerHomeInvitation">>
+<</nobr>>

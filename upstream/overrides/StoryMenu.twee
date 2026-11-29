@@ -1,0 +1,7 @@
+<<nobr>>
+<<if $canShowStatsBtn == true>>
+    [[Работа и жильё|EmploymentCenter]]
+    [[Настройки|Options]]
+    <<link "Читы">><<run vbModCheats($player.info.id)>><</link>>
+<</if>>
+<</nobr>>

@@ -1,0 +1,20 @@
+<<nobr>>
+<<include "UpdateAll">>
+<main class="life-screen">
+    <header class="life-header">
+        <div class="life-eyebrow">VICEBURG · ЖИЛЬЁ</div>
+        <h1>Временное жильё</h1>
+        <p>Здесь можно отдохнуть и продолжить игру. Приглашать гостей в муниципальное жильё нельзя.</p>
+    </header>
+    <section class="life-card">
+        <p>Повторно снять квартиру можно в разделе «Работа и жильё», если есть 50 000 ₽.</p>
+        <div class="life-actions">
+            <<link "Работа и жильё" "EmploymentCenter">><</link>>
+            <<link "Телефон" "Phone">><</link>>
+        </div>
+    </section>
+    <<if $player.status.energy.value < 100>>
+        <<link "Отдохнуть 1 час" "TemporaryHousing">><<SpendTime 60>><<run $player.status.energy.increase(5)>><<set $player.info.currentLocation = "TemporaryHousing">><</link>>
+    <</if>>
+</main>
+<</nobr>>
