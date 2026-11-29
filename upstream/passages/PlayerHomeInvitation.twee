@@ -1,0 +1,28 @@
+<<nobr>>
+<<set _homeInviteEligibility = setup.playerHomeInvitation.canInvite($player, $interactionNpc, State.variables)>>
+
+<<if !_homeInviteEligibility.ok>>
+    <<if _homeInviteEligibility.reason == "no_home">>
+        <<Chat $player "Сейчас у меня нет жилья, куда можно пригласить гостя.">>
+        <<ChatMessage "Приглашать можно только из собственного или арендованного жилья.">>
+    <<else>>
+        <<ChatMessage "Не удалось открыть приглашение. Вернитесь к разговору с персонажем.">>
+    <</if>>
+    <div class="btn padding-top"><<button "Назад">><<goto $playerHomeInviteReturn>><</button>></div>
+<<else>>
+    <<set _homeInviteResult = setup.playerHomeInvitation.attempt($player, $interactionNpc, random(0, 99), State.variables)>>
+    <<if _homeInviteResult.success>>
+        <<Chat $interactionNpc "Хорошо, поехали к тебе.">>
+        <<ChatMessage "Вы оба сразу переместились домой. Приглашение не тратит игровое время.">>
+        <div class="btn padding-top"><<button "Идти домой вместе" _homeInviteResult.destination>><<set $gameSettings.allowSaves = true>><<set $canShowStatsBtn = true>><</button>></div>
+    <<elseif _homeInviteResult.ok>>
+        <<Chat $interactionNpc "Спасибо за приглашение, но я не поеду.">>
+        <<ChatMessage "Попробуйте позже: решение зависит от шанса приглашения.">>
+        <div class="btn padding-top"><<button "Продолжить">><<goto $playerHomeInviteReturn>><</button>></div>
+    <<else>>
+        <<ChatMessage "Не удалось выполнить приглашение. Вернитесь и попробуйте ещё раз.">>
+        <div class="btn padding-top"><<button "Назад">><<goto $playerHomeInviteReturn>><</button>></div>
+    <</if>>
+<</if>>
+<</nobr>>
+

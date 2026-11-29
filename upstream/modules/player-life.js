@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 12146)
+Total output lines: 939
+
 (() => {
   'use strict';
 
@@ -341,240 +344,7 @@
     for (const npc of characters) {
       if (!npc?.info || npc.info.isQuestCharacter || npc.info.lifeProtectSchedule || !npc.info.lifeRole) continue;
       const id = String(npc.info.id);
-      const worldRecord = variables.npcLife?.recordsByNpcId?.[id];
-      if (worldRecord?.travelPlan || (worldRecord?.currentIntent && worldRecord.currentIntent.type !== 'idle')) continue;
-      const place = npcScheduleLocation(npc, variables, now);
-      if (place) npc.info.currentLocation = place;
-    }
-  }
-
-  function configureCharacter(character) {
-    const info = character?.info;
-    if (!info || info.isLifeProfileReady) return;
-    let role = String(info.lifeRole || '').toLowerCase();
-    if (!ROLE_RANGES[role]) {
-      const work = String(info.characterWork || '').toLowerCase();
-      role = /student/.test(work) ? 'student' : /hooker|prostitut/.test(work) ? 'prostitute' : /pimp|gang|criminal/.test(work) ? 'criminal' : /bartender|stripper|club|night/.test(work) ? 'night' : /photographer/.test(work) ? 'freelance' : /surgeon/.test(work) ? 'service' : 'home';
-      info.lifeRole = role;
-    }
-    const ranges = ROLE_RANGES[role] || ROLE_RANGES.home;
-    const body = character.body;
-    const status = character.status;
-    const attributes = character.attributes;
-    const gender = typeof character.gender === 'function' ? character.gender() : info.gender;
-    const bodyTypes = [
-      ['худощавое', 0.10, 15], ['стройное', 0.25, 25], ['среднее', 0.35, 42], ['спортивное', 0.20, 30], ['плотное', 0.10, 68],
-    ];
-    let bodyRoll = Math.random();
-    let bodyType = bodyTypes[bodyTypes.length - 1];
-    for (const option of bodyTypes) { bodyRoll -= option[1]; if (bodyRoll < 0) { bodyType = option; break; } }
-    info.lifeBodyType = bodyType[0];
-    setValue(body?.fat, bodyType[2]);
-    if (gender === 'Male') {
-      const band = Math.random() < 0.1 ? [5, 9] : Math.random() < 0.7777777778 ? [10, 19] : [20, 25];
-      setValue(body?.penisSize, randomInt(band[0], band[1]));
-      setValue(body?.breastSize, 0);
-      setValue(body?.buttSize, 0);
-    } else {
-      setValue(body?.penisSize, 0);
-      setValue(body?.breastSize, weightedSize());
-      setValue(body?.buttSize, weightedSize());
-    }
-    setValue(status?.energy, 100);
-    setValue(status?.health, 100);
-    setValue(status?.horny, 0);
-    setEndurance(character, 1);
-    setValue(status?.aggression, randomInt(...ranges.aggression));
-    setValue(attributes?.speech, randomInt(...ranges.charisma));
-    for (const key of ['strength', 'vitality', 'endurance', 'dexterity', 'defense']) setValue(attributes?.[key], randomInt(...ranges.combat));
-    info.lifeReputation = randomInt(...ranges.reputation);
-    info.lifeSexExperience = randomInt(...ranges.experience);
-    const skillLimit = Math.min(50, Math.floor(info.lifeSexExperience / 2));
-    for (const skill of Object.values(character.sexExperience || {})) setValue(skill, randomInt(0, skillLimit));
-    const traits = ['застенчивый', 'общительный', 'амбициозный', 'ответственный', 'импульсивный', 'ревнивый', 'доброжелательный', 'склонный к риску'];
-    info.lifeTraits = randomUnique(traits, 2);
-    const preferenceCategories = ['раздевание', 'предложение секса', 'поцелуи', 'касания', 'предварительная близость', 'оральное', 'вагинальное', 'анальное', 'окончание внутрь', 'окончание наружу'];
-    const favorite = randomUnique(preferenceCategories, 1)[0];
-    const disliked = randomUnique(preferenceCategories, 1, [favorite])[0];
-    info.lifePreferences = { favorite, disliked, hardLimits: randomUnique(['оральное', 'вагинальное', 'анальное', 'окончание внутрь', 'окончание наружу'], randomInt(0, 2), [disliked]) };
-    info.lifeOpenness = Math.max(0, Math.min(100, 50 + (info.lifeTraits.includes('застенчивый') ? -20 : 0) + (info.lifeTraits.includes('общительный') ? 20 : 0)));
-    if (gender === 'Female' && info.secondName) info.secondName = feminineSurname(info.secondName);
-    configureSchedule(info, role);
-    info.isLifeProfileReady = true;
-  }
-
-  function configureRoster(variables) {
-    const life = createLife(variables);
-    const characters = Array.isArray(variables.Characters) ? variables.Characters : [];
-    characters.forEach(configureCharacter);
-    const counts = { Male: 0, Female: 0 };
-    const roles = {};
-    for (const npc of characters) {
-      const gender = typeof npc.gender === 'function' ? npc.gender() : npc.info?.gender;
-      if (Object.hasOwn(counts, gender)) counts[gender]++;
-      const role = String(npc.info?.lifeRole || 'other');
-      roles[role] = (roles[role] || 0) + 1;
-    }
-    life.rosterSummary = { total: characters.length, genders: counts, roles };
-    life.rosterValid = characters.length === 60 && counts.Male === 6 && counts.Female === 54 && characters.every(npc => Number(npc.info?.age?.value ?? npc.info?.age ?? 0) >= 18);
-    return life.rosterValid;
-  }
-
-  function configurePlayer(variables) {
-    const player = variables?.player;
-    if (!player) return false;
-    setValue(player.status?.health, 100);
-    setValue(player.status?.energy, 100);
-    setValue(player.status?.horny, 0);
-    setValue(player.status?.aggression, 50);
-    setEndurance(player, 1);
-    for (const key of ['strength', 'vitality', 'endurance', 'dexterity', 'defense']) setValue(player.attributes?.[key], 30);
-    setValue(player.attributes?.speech, 50);
-    player.info.lifeReputation = 0;
-    return true;
-  }
-
-  function employmentCenterOpen(variables) {
-    const date = readDateTime(variables);
-    if (!date) return false;
-    const weekday = new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
-    const minuteOfDay = date.hour * 60 + date.minute;
-    return weekday !== 0 && minuteOfDay >= 9 * 60 && minuteOfDay < 18 * 60;
-  }
-
-  function jobList(variables) {
-    const life = createLife(variables);
-    const today = employmentCenterOpen(variables);
-    const active = currentContract(life);
-    return JOBS.map(job => {
-      const requirement = jobRequirement(job, variables);
-      const isCurrent = active?.jobId === job.id;
-      const available = !isCurrent && today && !requirement;
-      return { ...job, isCurrent, scheduleLabel: isCurrent ? active.scheduleLabel : job.schedule, available, requirement: requirement || (isCurrent ? 'Вы уже работаете на этой должности.' : !today ? 'Центр занятости закрыт.' : '') };
-    });
-  }
-
-  function addJob(variables, jobId) {
-    const life = createLife(variables);
-    const active = currentContract(life);
-    const job = JOBS.find(item => item.id === jobId);
-    if (!job || !employmentCenterOpen(variables) || (active && active.jobId === jobId) || jobRequirement(job, variables)) return false;
-    const now = minuteAt(readDateTime(variables));
-    if (active) active.endedAt = now;
-    let days = job.days ? job.days.slice() : [];
-    let startHour = job.start;
-    if (job.chooseDays) {
-      days = pickedDays([1, 2, 3, 4, 5, 6], 5);
-      startHour = job.starts[Math.floor(Math.random() * job.starts.length)];
-    }
-    const scheduleLabel = job.chooseDays
-      ? `${days.map(day => WEEKDAYS[day]).join(', ')}, ${String(startHour).padStart(2, '0')}:00–${String((startHour + job.hours) % 24).padStart(2, '0')}:00`
-      : job.schedule;
-    life.contracts.push({
-      jobId: job.id, title: job.title, salary: job.salary, scheduleDays: days, startHour,
-      durationHours: job.hours, workplace: job.place, workplacePassages: job.passages.slice(),
-      scheduleLabel, startedAt: now, endedAt: null, completedDates: [], missedDates: [],
-    });
-    addNotice(life, `Вы устроились на работу: ${job.title}. Следите за графиком смен.`);
-    return true;
-  }
-
-  function resign(variables) {
-    const life = createLife(variables);
-    const active = currentContract(life);
-    if (!active) return false;
-    active.endedAt = minuteAt(readDateTime(variables));
-    addNotice(life, `Вы уволились: ${active.title}. Отработанные смены останутся в расчёте зарплаты.`);
-    return true;
-  }
-
-  function isActiveOn(contract, minute) {
-    return minute >= contract.startedAt && (contract.endedAt == null || minute <= contract.endedAt);
-  }
-
-  function payMonth(variables, life, paidAt) {
-    const key = monthKey(paidAt);
-    if (life.paidMonths.includes(key)) return;
-    const p = dateParts(paidAt);
-    const totalDays = monthDays(p.year, p.month);
-    const monthStart = Math.floor(paidAt / DAY) * DAY - ((p.day - 1) * DAY);
-    let total = 0;
-    for (const contract of life.contracts) {
-      const job = JOBS.find(item => item.id === contract.jobId);
-      if (!job) continue;
-      let employedDays = 0;
-      let assigned = 0;
-      for (let day = 0; day < totalDays; day++) {
-        const dayStart = monthStart + day * DAY;
-        const dayEnd = dayStart + DAY;
-        if (contract.startedAt < dayEnd && (contract.endedAt == null || contract.endedAt >= dayStart)) employedDays++;
-        const shiftAt = shiftStartForDate(contract, dayStart);
-        if (shiftAt != null && shiftAt >= contract.startedAt && (contract.endedAt == null || shiftAt <= contract.endedAt)) assigned++;
-      }
-      const completed = contract.completedDates.filter(date => {
-        const m = /^([0-9]{4})-([0-9]{2})-/.exec(date);
-        return m && Number(m[1]) === p.year && Number(m[2]) === p.month;
-      }).length;
-      if (employedDays > 0 && assigned > 0) total += Math.round(job.salary * (employedDays / totalDays) * Math.min(1, completed / assigned));
-    }
-    life.paidMonths.push(key);
-    if (total > 0) {
-      variables.player.money = Number(variables.player.money || 0) + total;
-      life.moneyJournal.push({ at: paidAt, type: 'salary', amount: total, month: key });
-      addNotice(life, `Зарплата за ${key}: ${total.toLocaleString('ru-RU')} ₽.`);
-    } else {
-      addNotice(life, `Расчёт зарплаты за ${key}: выплата не начислена, так как нет завершённых оплачиваемых смен.`);
-    }
-  }
-
-  function hasHome(variables) {
-    if (variables.playerRental?.status === 'active' || variables.playerRental?.status === 'overdue') return true;
-    const owned = variables.playerHousing?.ownedById || {};
-    return Object.keys(owned).some(id => id !== 'residential_apartment' && owned[id]);
-  }
-
-  function chargeRent(variables, life, at) {
-    const rental = variables.playerRental;
-    if (!rental || rental.status === 'evicted') return;
-    const dueMonth = monthKey(at);
-    if (rental.paidThrough >= dueMonth || life.rent.lastDueMonth === dueMonth) return;
-    life.rent.lastDueMonth = dueMonth;
-    const amount = Number(rental.rent || 50000);
-    if (Number(variables.player.money || 0) >= amount) {
-      variables.player.money -= amount;
-      rental.paidThrough = dueMonth;
-      rental.status = 'active';
-      rental.graceEndsAt = null;
-      life.moneyJournal.push({ at, type: 'rent', amount: -amount, month: dueMonth });
-      addNotice(life, `Аренда за ${dueMonth} оплачена: −${amount.toLocaleString('ru-RU')} ₽.`);
-    } else {
-      rental.status = 'overdue';
-      rental.graceEndsAt = at + 72 * 60;
-      addNotice(life, `Не хватает денег на аренду. Оплатите ${amount.toLocaleString('ru-RU')} ₽ до 4-го числа, 09:00.`);
-    }
-  }
-
-  function evict(variables, life, at) {
-    const rental = variables.playerRental;
-    if (!rental || rental.status !== 'overdue' || Number(rental.graceEndsAt) > at) return;
-    rental.status = 'evicted';
-    life.rent.evictedAt = at;
-    const housing = variables.playerHousing;
-    if (housing?.ownedById) delete housing.ownedById.residential_apartment;
-    if (housing) housing.primaryResidenceId = null;
-    variables.player.info.currentLocation = 'TemporaryHousing';
-    addNotice(life, 'Срок оплаты истёк. Договор аренды прекращён; вы переехали во временное жильё.');
-  }
-
-  function scheduledShiftMisses(variables, life, contract, dayStart) {
-    const shiftAt = shiftStartForDate(contract, dayStart);
-    if (shiftAt == null || shiftAt < contract.startedAt || (contract.endedAt != null && shiftAt > contract.endedAt)) return null;
-    const key = dateKey(shiftAt);
-    if (contract.completedDates.includes(key) || contract.missedDates.includes(key)) return null;
-    return { at: shiftAt + 31, contract, key };
-  }
-
-  function processElapsedTime(variables, life, now) {
+      const worldRecord = variables.npcLife?.recordsByNpcId?.[id];…3146 tokens truncated…ime(variables, life, now) {
     const from = life.lastProcessedAt;
     if (!Number.isFinite(from) || now < from) { life.lastProcessedAt = now; return; }
     if (now === from) return;
@@ -787,6 +557,7 @@
       hire: (jobId, variables) => addJob(variables, jobId),
       configureRoster,
       configurePlayer,
+      hasHome: (variables = sugar.State.variables) => hasHome(variables),
       travelMinutes: (jobId, variables = sugar.State.variables) => {
         const contract = currentContract(createLife(variables));
         const job = contract?.jobId === jobId ? contract : JOBS.find(item => item.id === jobId);
@@ -935,3 +706,4 @@
     mediaObserver.observe(document.body, { subtree: true, childList: true });
   }
 })();
+
