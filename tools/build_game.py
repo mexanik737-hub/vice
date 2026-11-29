@@ -63,6 +63,44 @@ if life_module.is_file() and 'id="viceburg-player-life"' not in html:
     module = '<script id="viceburg-player-life">\n' + life_module.read_text(encoding='utf-8') + '\n</script>\n'
     html = html.replace(marker, module + marker, 1)
 
+module_dir = ROOT / 'upstream/modules'
+for module_file in sorted(module_dir.glob('*.js')) if module_dir.is_dir() else []:
+    if module_file == life_module:
+        continue
+    module_id = 'viceburg-module-' + re.sub(r'[^a-z0-9-]', '-', module_file.stem.lower())
+    if f'id="{module_id}"' in html:
+        continue
+    marker = '</body>'
+    if marker not in html:
+        raise SystemExit('Expected closing </body> not found')
+    module = f'<script id="{module_id}">\n' + module_file.read_text(encoding='utf-8') + '\n</script>\n'
+    html = html.replace(marker, module + marker, 1)
+
+widget_dir = ROOT / 'upstream/widgets'
+widget_files = sorted(widget_dir.glob('*.twee')) if widget_dir.is_dir() else []
+if widget_files:
+    passage_pattern = re.compile(
+        r'(<tw-passagedata\b(?=[^>]*\bname="Widgets")[^>]*>)(.*?)(</tw-passagedata>)',
+        re.DOTALL,
+    )
+    passage_matches = list(passage_pattern.finditer(html))
+    if len(passage_matches) != 1:
+        raise SystemExit(f'Expected one Widgets passage for widget overrides; found {len(passage_matches)}')
+    widget_body = html_lib.unescape(passage_matches[0].group(2))
+    for widget_file in widget_files:
+        widget_name = widget_file.stem
+        pattern = re.compile(
+            r'<<widget\s+["\']' + re.escape(widget_name) + r'["\']\s*>>.*?<</widget>>',
+            re.DOTALL,
+        )
+        matches = list(pattern.finditer(widget_body))
+        if len(matches) != 1:
+            raise SystemExit(f'Expected one Widgets macro named {widget_name}; found {len(matches)}')
+        replacement = widget_file.read_text(encoding='utf-8').strip()
+        widget_body = pattern.sub(lambda _: replacement, widget_body, count=1)
+    escaped_widget_body = html_lib.escape(widget_body, quote=False)
+    html = passage_pattern.sub(lambda match: match.group(1) + escaped_widget_body + match.group(3), html, count=1)
+
 data = json.loads(catalog.read_text(encoding='utf-8'))
 mapping = json.dumps(data.get('phrases', {}), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 templates = json.dumps(data.get('templates', []), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

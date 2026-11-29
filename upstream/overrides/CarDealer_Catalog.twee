@@ -1,0 +1,58 @@
+<<nobr>>
+    <<set _availableCars = setup.playerTravel.getCars(State.variables)>>
+    <section class="life-screen life-car-dealership" aria-label="Автосалон">
+        <header class="life-header">
+            <div class="life-eyebrow">VICEBURG · ТРАНСПОРТ</div>
+            <h1>Автосалон</h1>
+            <p>Автомобиль сокращает время поездки. Бензин, обслуживание и страховка не требуются.</p>
+        </header>
+        <section class="life-card">
+            <h2>Гараж</h2>
+            <p>Деньги: <<= Number($player.money || 0).toLocaleString("ru-RU")>> ₽</p>
+            <<if $playerLife.transport.lastCarNotice>>
+                <p class="life-notice" role="status"><<= $playerLife.transport.lastCarNotice>></p>
+            <</if>>
+            <<if setup.playerTravel.activeCar(State.variables)>>
+                <p>Для поездок выбран: <b><<= setup.playerTravel.activeCar(State.variables).name>></b>.</p>
+            <<else>>
+                <p>Автомобиль пока не куплен.</p>
+            <</if>>
+        </section>
+        <section class="life-card">
+            <h2>Автомобили</h2>
+            <<for _car range _availableCars>>
+                <<capture _car>>
+                    <article class="life-car-card">
+                        <img src="<<= _car.image>>" alt="<<= _car.name>>" loading="lazy">
+                        <div class="life-car-card__details">
+                            <h3><<= _car.name>></h3>
+                            <p><<= _car.price.toLocaleString("ru-RU")>> ₽ · внутри района <<= _car.minutes.district>> мин. · между районами <<= _car.minutes.city>> мин. · пригород <<= _car.minutes.suburb>> мин.</p>
+                            <<if _car.owned>>
+                                <<if _car.active>>
+                                    <span class="life-locked">Выбрана для поездок</span>
+                                <<else>>
+                                    <<link "Выбрать для поездок" "CarDealer_Sales">>
+                                        <<run setup.playerTravel.selectCar(_car.id, State.variables)>>
+                                    <</link>>
+                                <</if>>
+                            <<elseif Number($player.money || 0) >= _car.price>>
+                                <<link ("Купить за " + _car.price.toLocaleString("ru-RU") + " ₽") "CarDealer_Sales">>
+                                    <<set _purchase = setup.playerTravel.buyCar(_car.id, State.variables)>>
+                                    <<if _purchase.ok>><<SpendTime _purchase.minutes>><</if>>
+                                <</link>>
+                            <<else>>
+                                <span class="life-locked">Нужно ещё <<= (_car.price - Number($player.money || 0)).toLocaleString("ru-RU")>> ₽</span>
+                            <</if>>
+                        </div>
+                    </article>
+                <</capture>>
+            <</for>>
+        </section>
+        <footer class="life-footer">
+            <div class="life-actions">
+                <<link "Назад" "CarDealership">><</link>>
+                <<link "К текущему месту" $player.info.currentLocation>><<set $canShowStatsBtn = true>><<set $gameSettings.allowSaves = true>><</link>>
+            </div>
+        </footer>
+    </section>
+<</nobr>>

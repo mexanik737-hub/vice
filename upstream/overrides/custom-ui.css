@@ -133,6 +133,15 @@ html, body { background: var(--vb-bg); color: var(--vb-text); font-family: syste
 .life-shift-banner span { color: var(--vb-muted); font-size: 13px; }
 .life-shift-banner button { flex: 0 0 auto; padding: 8px 14px; }
 .life-shift-banner button:disabled { opacity: .55; }
+.life-car-card { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); gap: 16px; align-items: center; padding: 15px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.life-car-card:first-of-type { border-top: 0; }
+.life-car-card > img { display: block; width: 100%; max-height: 125px; object-fit: contain; }
+.life-car-card__details p { margin: 7px 0 12px; color: var(--vb-muted); font-size: 13px; line-height: 1.5; }
+.life-car-card__details a { display: inline-flex; min-height: 40px; align-items: center; padding: 7px 14px; border: 1px solid rgba(230,179,110,.38); border-radius: 11px; background: rgba(230,179,110,.1); color: var(--vb-text) !important; text-decoration: none; }
+@media (max-width: 520px) {
+    .life-car-card { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+    .life-car-card > img { max-height: 92px; }
+}
 @media (max-width: 520px) {
     .life-screen { margin: 4px auto 18px; }
     .life-header { border-radius: 17px; }

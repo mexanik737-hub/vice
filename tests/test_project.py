@@ -15,6 +15,7 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('Media/',self.game)
   self.assertIn('viceburg-ru-layer',self.game)
   self.assertIn('viceburg-player-life',self.game)
+  self.assertIn('viceburg-module-player-travel',self.game)
   self.assertIn('name="EmploymentCenter"',self.game)
   create_player=(ROOT/'upstream/overrides/ApplyPlayerCreateSettings.twee').read_text(encoding='utf-8')
   start_quest=(ROOT/'upstream/overrides/CreateStartQuest.twee').read_text(encoding='utf-8')
@@ -150,17 +151,30 @@ class ProjectTests(unittest.TestCase):
   original_passages=raw_passages(source)
   built_passages=raw_passages(self.game)
   overrides={path.stem for path in (ROOT/'upstream/overrides').glob('*.twee')}
+  widget_overrides={path.stem for path in (ROOT/'upstream/widgets').glob('*.twee')} if (ROOT/'upstream/widgets').is_dir() else set()
   for name,original,built in zip(names(source),original_passages,built_passages):
-   if name not in overrides:self.assertEqual(original,built,f'unexpected source change in passage {name}')
+   if name not in overrides and not (name=='Widgets' and widget_overrides):self.assertEqual(original,built,f'unexpected source change in passage {name}')
   appended=built_passages[len(original_passages):]
   self.assertEqual([html_lib.escape(path.read_text(encoding='utf-8').strip(),quote=False) for path in added_passages],appended)
   self.assertTrue(overrides)
   media_paths=lambda text: re.findall(r'Media/[A-Za-z0-9_ ./()\-]+',text)
-  replaced=overrides | {path.stem for path in added_passages}
+  replaced=overrides | {path.stem for path in added_passages} | ({'Widgets'} if widget_overrides else set())
   def preserved_media_paths(text):
    def remove_overridden(match):
     passage_name=re.search(r'\bname="([^"]+)"',match.group(0)[:300])
     return '' if passage_name and passage_name.group(1) in replaced else match.group(0)
-   return media_paths(re.sub(r'<tw-passagedata\b[^>]*>.*?</tw-passagedata>',remove_overridden,text,flags=re.S))
+   text=re.sub(r'<tw-passagedata\b[^>]*>.*?</tw-passagedata>',remove_overridden,text,flags=re.S)
+   text=re.sub(r'<script id="viceburg-module-player-travel">.*?</script>', '', text, flags=re.S)
+   return media_paths(text)
   self.assertEqual(preserved_media_paths(source),preserved_media_paths(self.game))
+ def test_travel_widgets_and_car_catalog_are_built_from_owned_sources(self):
+  widgets=html_lib.unescape(re.search(r'<tw-passagedata\b[^>]*\bname="Widgets"[^>]*>(.*?)</tw-passagedata>',self.game,re.S).group(1))
+  for path in sorted((ROOT/'upstream/widgets').glob('*.twee')):
+   self.assertIn(path.read_text(encoding='utf-8').strip(),widgets)
+  catalog=(ROOT/'upstream/overrides/CarDealer_Catalog.twee').read_text(encoding='utf-8')
+  self.assertIn('800000',self.game)
+  self.assertIn('2000000',self.game)
+  self.assertIn('3500000',self.game)
+  self.assertIn('setup.playerTravel.buyCar',catalog)
+  self.assertIn('<<SpendTime _purchase.minutes>>',catalog)
 if __name__=='__main__':unittest.main()
