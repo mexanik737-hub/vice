@@ -2,7 +2,7 @@ name: Android preview APK
 
 on:
   push:
-    branches: [codex/viceburg-project, codex/vice-v1-prototype, codex/viceburg-full-vice]
+    branches: [codex/viceburg-project, codex/vice-v1-prototype, codex/viceburg-full-vice, codex/vice-legacy-fixes]
     paths:
       - 'android/**'
       - 'localization/**'
