@@ -11,6 +11,14 @@
 
 html, body { background: var(--vb-bg); color: var(--vb-text); font-family: system-ui, sans-serif; }
 #passages { max-width: 900px; margin-inline: auto; padding: 12px; }
+#passages, #passages * { box-sizing: border-box; }
+#passages { width: min(100%, 900px); min-width: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+#passages * { min-width: 0; overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }
+#passages button, #passages a, #passages .btn { max-width: 100%; white-space: normal; line-height: 1.25; }
+#passages .btn { display: inline-flex; align-items: stretch; }
+#passages .btn button { width: 100%; min-width: 0; padding-inline: clamp(8px, 2.5vw, 18px); }
+#passages .start-screen__banner, #passages .cheat-patreon-link,
+#passages a[href*="patreon.com"], #passages a[href*="Patreon"] { display: none !important; }
 #ui-bar { background: #10151e; border-color: var(--vb-border); color: var(--vb-text); }
 #ui-bar a, #ui-bar button { color: var(--vb-text); }
 .vb-new-game, .vb-player-create, .vb-start-stats {

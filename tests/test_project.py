@@ -206,4 +206,16 @@ class ProjectTests(unittest.TestCase):
   self.assertIn('playerHomes',module)
   self.assertIn('setup.getPlayerResidenceBedroom',module)
   self.assertIn("homeId === 'residential_apartment'",module)
+ def test_npc_generation_is_binary_and_uses_white_skin_only(self):
+  source=(ROOT/'upstream/overrides/Customize_NPC_Generation.twee').read_text(encoding='utf-8')
+  self.assertIn('Array(28).fill("White")',source)
+  self.assertIn('Array(18).fill("White")',source)
+  self.assertIn('Male: 10, Female: 90, Trans: 0',source)
+  self.assertIn('Straight: 100, Bi: 0, Homo: 0',source)
+  self.assertNotIn('"Black"',source)
+  self.assertNotIn('"Asian"',source)
+ def test_travel_mode_widget_has_a_closed_nobr_macro(self):
+  source=(ROOT/'upstream/overrides/Update_Travel_Mode_Buttons.twee').read_text(encoding='utf-8')
+  self.assertEqual(source.count('<<nobr>>'),1)
+  self.assertEqual(source.count('<</nobr>>'),1)
 if __name__=='__main__':unittest.main()

@@ -15,7 +15,7 @@
       "name": "Интерфейс и системные меню",
       "status": "in_progress",
       "coverage": null,
-      "notes": "Каталог содержит 3220 точных фраз, 203 контекстных правила и 24 шаблона; системный интерфейс и игровые сцены локализованы частично."
+      "notes": "Каталог содержит 3218 точных фраз, 203 контекстных правила и 24 шаблона; системный интерфейс и игровые сцены локализованы частично."
     },
     {
       "id": "L2",
@@ -143,7 +143,7 @@
     "warning": "Conservative candidate extraction; includes false positives and misses dynamically composed/code-generated strings. Review before translation."
   },
   "catalog": {
-    "exact_phrase_count": 3220,
+    "exact_phrase_count": 3218,
     "dynamic_template_count": 24,
     "coverage_percent": null,
     "coverage_note": "Точное совпадение точных фраз каталога с инвентарём: 2706/5634 (48.0%). Контекстные правила и шаблоны учитываются отдельно; инвентарь приблизительный.",
