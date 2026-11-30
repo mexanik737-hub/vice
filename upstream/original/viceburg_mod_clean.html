@@ -12914,7 +12914,7 @@ $(document).on(':passagedisplay.vbmod',()=>{document.querySelectorAll('#video-co
 &lt;&lt;else&gt;&gt;
   &lt;&lt;set $interactionNpc = _candidates[Random(0, _candidates.length - 1)]&gt;&gt;
   &lt;&lt;set $indexNPC = $Characters.indexOf($interactionNpc)&gt;&gt;
-  
+
   &lt;&lt;set _kissClip = BeachPicnic.getInteractionVideoPath($player.gender(), $interactionNpc.gender(), "Kiss")&gt;&gt;
   &lt;&lt;set _kissGenders = _kissClip ? _kissClip.split('\\') : []&gt;&gt;
   &lt;&lt;if _kissClip &amp;&amp; CheckHeterosexualPair(_kissGenders[3], _kissGenders[4])&gt;&gt;&lt;&lt;Video _kissClip&gt;&gt;&lt;&lt;/if&gt;&gt;
@@ -64505,7 +64505,346 @@ Patreon &lt;img src=&quot;Media/Other/patreon.png&quot; alt=&quot;Patreon&quot; 
   &lt;&lt;if $dateTime.hours &gt;= 23 || $dateTime.hours &lt; 8&gt;&gt;
     &lt;&lt;goto &quot;MallClosed&quot;&gt;&gt;
   &lt;&lt;/if&gt;&gt;
-&lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="1602" name="LocationEventView" tags="" position="225,20100" size="100,100">&lt;&lt;nobr&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;AddMoney&quot;&gt;&gt;
+  &lt;&lt;set _amount = _args[0]&gt;&gt;
+  &lt;&lt;set $player.money += _amount&gt;&gt;
+  &lt;&lt;run onMoneyEarned(_amount, $player.money)&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;BackButton&quot;&gt;&gt;
+  &lt;div class=&quot;btn&quot;&gt;&lt;&lt;button &quot;Leave&quot; $player.info.currentLocation&gt;&gt;
+    &lt;&lt;if $args[0]&gt;&gt;
+      &lt;&lt;= $args[0]&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;ChatMessage-Phone&quot;&gt;&gt;
+  &lt;div class=&quot;message info&quot;&gt;
+    &lt;span class=&quot;message-content&quot;&gt;&lt;&lt;= (_args[0] ?? &#39;&#39;)&gt;&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;DisplayCharacters&quot;&gt;&gt;
+/* Valid indexes, interacting pairs and sort order are computed in TS (locationCards.ts). */
+&lt;&lt;set _displayView = collectDisplayCharacterEntries($args[0] ?? _args?.[0] ?? [], $args[1] ?? _args?.[1] ?? &quot;location&quot;)&gt;&gt;
+&lt;&lt;set _viewMode = _displayView.viewMode&gt;&gt;
+&lt;&lt;set _displayCharacters = _displayView.displayCharacters&gt;&gt;
+&lt;&lt;set _interactionPairs = _displayView.interactionPairs&gt;&gt;
+
+/* Events container (populated by LocationEvent widget) */
+&lt;div @class=&quot;_viewMode == &#39;location&#39; ? &#39;location-characters-view&#39; : &#39;display-characters-view&#39;&quot;&gt;
+  &lt;&lt;if _viewMode == &quot;location&quot;&gt;&gt;
+  &lt;div class=&quot;location-events-container&quot; id=&quot;location-events&quot;&gt;&lt;/div&gt;
+  &lt;&lt;/if&gt;&gt;
+  /* Members chatting in a pair card are still here; count them as visible. */
+  &lt;&lt;set _visibleCharacterIndexes = [..._displayCharacters, ..._interactionPairs.flatMap(pair =&gt; [pair.npc1, pair.npc2])]&gt;&gt;
+  &lt;&lt;for _friendCircle range GetObservedNpcFriendCircles()&gt;&gt;
+    &lt;&lt;if _friendCircle.members.every(npc =&gt; _visibleCharacterIndexes.some(index =&gt; $Characters[index] === npc))&gt;&gt;
+      &lt;div class=&quot;npc-friend-circle-card&quot;&gt;
+        &lt;strong&gt;Friends meeting up&lt;/strong&gt;
+        &lt;p&gt;&lt;&lt;for _fi = 0; _fi &lt; _friendCircle.members.length; _fi++&gt;&gt;&lt;&lt;if _fi &gt; 0&gt;&gt;&lt;&lt;if _fi == _friendCircle.members.length - 1&gt;&gt; and &lt;&lt;else&gt;&gt;, &lt;&lt;/if&gt;&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;print Util.escape(_friendCircle.members[_fi].info.firstName)&gt;&gt;&lt;&lt;/for&gt;&gt; are catching up together at their usual meeting place.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/for&gt;&gt;
+  &lt;div @class=&quot;_viewMode == &#39;location&#39; ? &#39;location-character-grid&#39; : &#39;characters-grid&#39;&quot; @id=&quot;_viewMode == &#39;location&#39; ? &#39;location-character-grid&#39; : &#39;character-grid&#39;&quot;&gt;
+  /* Card labels are built in TS after the friend circles, in the order the widget used to build them. */
+  &lt;&lt;for _card range buildDisplayCharacterCards(_displayView.entries, _viewMode)&gt;&gt;
+  &lt;&lt;capture _card&gt;&gt;
+  &lt;&lt;if _card.pair&gt;&gt;
+    &lt;&lt;button _card.html &quot;ChooseTalkNPC&quot;&gt;&gt;
+      &lt;&lt;set $talkPairNPC1 = _card.c1&gt;&gt;
+      &lt;&lt;set $talkPairNPC2 = _card.c2&gt;&gt;
+      &lt;&lt;set $talkPairIndexNPC1 = $Characters.indexOf(_card.c1)&gt;&gt;
+      &lt;&lt;set $talkPairIndexNPC2 = $Characters.indexOf(_card.c2)&gt;&gt;
+      &lt;&lt;set $talkPairInteractionType = _card.type&gt;&gt;
+      &lt;&lt;set $talkPairLocation = _card.location&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;button _card.html _card.passage&gt;&gt;
+      &lt;&lt;set $indexNPC = $Characters.indexOf(_card.character)&gt;&gt;
+      &lt;&lt;set $interactionNpc = $Characters[$indexNPC]&gt;&gt;
+      &lt;&lt;unset $interactionPairWitness&gt;&gt;
+
+      &lt;&lt;if $interactionNpc.clothes.isNude(($interactionNpc.gender() == &quot;Male&quot;)) == true&gt;&gt;
+        &lt;&lt;run $interactionNpc.wearMaximumClothing()&gt;&gt;
+        &lt;&lt;run $interactionNpc.AddCloth(false, true)&gt;&gt;
+      &lt;&lt;/if&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/capture&gt;&gt;
+  &lt;&lt;/for&gt;&gt;
+  &lt;/div&gt;
+  &lt;&lt;if _viewMode == &quot;location&quot;&gt;&gt;
+  &lt;&lt;if _interactionPairs.length + _displayCharacters.length == 0&gt;&gt;
+  &lt;div class=&quot;location-empty-state&quot;&gt;No one is around right now.&lt;/div&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;DrawImage&quot;&gt;&gt;
+  &lt;&lt;set _image = $args[0]&gt;&gt;
+  &lt;&lt;set _width = $args[1]&gt;&gt;
+  &lt;&lt;set _height = $args[2]&gt;&gt;
+  &lt;&lt;set _style = &quot;&quot;&gt;&gt;
+  &lt;&lt;if _width != undefined&gt;&gt;&lt;&lt;set _style += &quot;max-width: min(&quot; + _width + &quot;px, 100%);&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;if _height != undefined&gt;&gt;&lt;&lt;set _style += &quot;max-height: min(&quot; + _height + &quot;px, 72vh);&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;if typeof _image == &quot;string&quot; &amp;&amp; _image.startsWith(&quot;atlas:&quot;)&gt;&gt;
+    &lt;div class=&quot;chat-image ch2-portrait ch2-portrait-large&quot; role=&quot;img&quot; aria-label=&quot;Portrait&quot; @style=&quot;Masquerade.portraitStyle(_image)&quot;&gt;&lt;/div&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;img class=&quot;chat-image game-media-image&quot; @style=&quot;_style&quot; @src=&quot;_image&quot; alt=&quot;Game image&quot;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;DrawImg&quot;&gt;&gt;
+  &lt;&lt;set _image = $args[0]&gt;&gt;
+  &lt;img class=&quot;chat-image game-media-image&quot; @src=&quot;_image&quot; alt=&quot;Game image&quot;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;EachLoc&quot;&gt;&gt;
+  &lt;&lt;run UpdateSaveAllow()&gt;&gt;
+  &lt;&lt;run (function() {
+    if (typeof setRainOverlay !== &#39;function&#39;) return;
+    var raining = !!(SugarCube.State.variables.weather &amp;&amp; SugarCube.State.variables.weather.isRaining);
+    var outdoor = typeof isOutdoorLocation === &#39;function&#39; &amp;&amp; isOutdoorLocation(passage());
+    setRainOverlay(raining, outdoor);
+  })()&gt;&gt;
+  &lt;&lt;include &quot;TimeStats&quot;&gt;&gt;
+  &lt;&lt;include &quot;UpdateStatBars&quot;&gt;&gt;
+  &lt;&lt;include &quot;UpdateEndings&quot;&gt;&gt;
+  &lt;&lt;include &quot;RelocateFollowers&quot;&gt;&gt;
+  &lt;&lt;run typeof ProcessExpiredPlayerHomeGuestDepartures === &#39;function&#39; &amp;&amp; ProcessExpiredPlayerHomeGuestDepartures(passage(), false)&gt;&gt;
+
+  &lt;&lt;if $pendingHomeGuestDeparture &amp;&amp; $pendingHomeGuestDeparture.index !== undefined &amp;&amp; $Characters[$pendingHomeGuestDeparture.index]&gt;&gt;
+    &lt;&lt;set _departNpc = $Characters[$pendingHomeGuestDeparture.index]&gt;&gt;
+    &lt;&lt;if _departNpc.info.currentLocation == passage() &amp;&amp; setup.isNpcAtPlayerHome &amp;&amp; setup.isNpcAtPlayerHome(_departNpc)&gt;&gt;
+      &lt;&lt;goto &quot;PlayerHome_GuestDeparturePrompt&quot;&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+
+  &lt;&lt;set _rollChanceAggressive = false&gt;&gt;
+
+  &lt;&lt;if $gameSettings.defaultAggression == true&gt;&gt;
+    &lt;&lt;set _rollChanceAggressive = rollChance(5)&gt;&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;set _rollChanceAggressive = rollChance($gameSettings.aggressiveChance)&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+
+  /* Cruise isolation: while aboard the «Sirena» the city is frozen, so no city
+     LocationEvents/AggressiveEvent/PimpBrothelEvents may fire (some branches,
+     e.g. PornoFanatCome, spawn a fresh city NPC and ignore the empty $Locations). */
+  &lt;&lt;if !isOnBoard()&gt;&gt;
+  &lt;&lt;if $gameSettings.contentFilter.NPC_Activity == true &amp;&amp; _rollChanceAggressive&gt;&gt;
+    &lt;&lt;AggressiveEvent&gt;&gt;
+  &lt;&lt;elseif $gameSettings.contentFilter.NPC_Activity == true &amp;&amp; Random(0,100) &gt; 89 &gt;&gt;
+    &lt;&lt;if $player.characterEvents.isEventRegistered($player.info.id, &quot;Is a pimp&#39;s whore&quot;)&gt;&gt;
+      &lt;&lt;PimpBrothelEvents&gt;&gt;
+    &lt;&lt;else&gt;&gt;
+      &lt;&lt;LocationEvents&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;NpcEventDialogue&quot;&gt;&gt;
+  &lt;&lt;if _args.length &gt;= 2&gt;&gt;
+    &lt;&lt;set _nedChar = _args[0]&gt;&gt;
+    &lt;&lt;set _nedText = formatChatText(_args[1])&gt;&gt;
+    &lt;&lt;set _nedJobTitle = (_nedChar.info.characterWork == &quot;None&quot; ? &quot;Citizen&quot; : _nedChar.info.characterWork)&gt;&gt;
+    &lt;&lt;if $player.characterEvents.isEventRegistered(_nedChar.info.id, &quot;knows you&quot;) == false &amp;&amp; _nedChar.info.characterWork != &quot;external&quot; &amp;&amp; _nedChar.info.isPlayer == false&gt;&gt;
+      &lt;&lt;set _nedGender = _nedChar.gender()&gt;&gt;
+      &lt;&lt;switch _nedGender&gt;&gt;
+        &lt;&lt;case &quot;Female&quot;&gt;&gt;
+          &lt;&lt;if _nedChar.getAgeText() == &quot;Young&quot;&gt;&gt;
+            &lt;&lt;set _nedGender = &quot;girl&quot;&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;&lt;set _nedGender = &quot;woman&quot;&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;&lt;case &quot;Male&quot;&gt;&gt;
+          &lt;&lt;set _nedGender = &quot;man&quot;&gt;&gt;
+        &lt;&lt;case &quot;Shemale&quot;&gt;&gt;
+          &lt;&lt;set _nedGender = &quot;shemale&quot;&gt;&gt;
+      &lt;&lt;/switch&gt;&gt;
+      &lt;&lt;set _nedSpeaker = _nedChar.getFatText() + &quot; &quot; + (_nedChar.info.skin.toLowerCase()) + &quot; &quot; + _nedGender + &quot; (&quot; + _nedJobTitle + &quot;)&quot;&gt;&gt;
+    &lt;&lt;elseif _nedChar.info.characterWork == &quot;external&quot;&gt;&gt;
+      &lt;&lt;set _nedSpeaker = _nedChar.info.firstName&gt;&gt;
+    &lt;&lt;else&gt;&gt;
+      &lt;&lt;set _nedSpeaker = _nedChar.info.firstName + &quot; (&quot; + _nedJobTitle + &quot;)&quot;&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+    &lt;div class=&quot;npc-event-dialogue&quot;&gt;
+      &lt;div class=&quot;npc-event-speaker&quot;&gt;&lt;&lt;= _nedSpeaker&gt;&gt;&lt;/div&gt;
+      &lt;div class=&quot;npc-event-text&quot;&gt;&lt;&lt;= _nedText&gt;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;set _nedText = formatChatText(_args[0] ?? &#39;&#39;)&gt;&gt;
+    &lt;div class=&quot;npc-event-dialogue&quot;&gt;
+      &lt;div class=&quot;npc-event-narration&quot;&gt;&lt;&lt;= _nedText&gt;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;NpcEventHeader&quot;&gt;&gt;
+  &lt;&lt;set _nepChar = _args[0]&gt;&gt;
+  &lt;&lt;set _nepIcon = (typeof _nepChar?.getPhotoImage === &#39;function&#39;) ? _nepChar.getPhotoImage() : &#39;Media\\Characters\\White\\Face\\0\\0.jpeg&#39;&gt;&gt;
+
+  &lt;&lt;if !_nepChar?.info&gt;&gt;
+    &lt;&lt;set _nepName = &#39;Unknown&#39;&gt;&gt;
+    &lt;&lt;set _nepJobTitle = &#39;Citizen&#39;&gt;&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;set _nepJobTitle = (_nepChar.info.characterWork == &quot;None&quot; ? &quot;Citizen&quot; : (_nepChar.info.characterWork ?? &quot;Citizen&quot;))&gt;&gt;
+    &lt;&lt;if $player?.characterEvents?.isEventRegistered(_nepChar.info.id, &quot;knows you&quot;) == false &amp;&amp; _nepChar.info.characterWork != &quot;external&quot; &amp;&amp; _nepChar.info.isPlayer == false&gt;&gt;
+      &lt;&lt;set _nepGender = (typeof _nepChar.gender === &#39;function&#39;) ? _nepChar.gender() : &#39;Male&#39;&gt;&gt;
+      &lt;&lt;switch _nepGender&gt;&gt;
+        &lt;&lt;case &quot;Female&quot;&gt;&gt;
+          &lt;&lt;set _nepGender = ((typeof _nepChar.getAgeText === &#39;function&#39; &amp;&amp; _nepChar.getAgeText() == &quot;Young&quot;) ? &quot;girl&quot; : &quot;woman&quot;)&gt;&gt;
+        &lt;&lt;case &quot;Male&quot;&gt;&gt;
+          &lt;&lt;set _nepGender = &quot;man&quot;&gt;&gt;
+        &lt;&lt;case &quot;Shemale&quot;&gt;&gt;
+          &lt;&lt;set _nepGender = &quot;shemale&quot;&gt;&gt;
+      &lt;&lt;/switch&gt;&gt;
+      &lt;&lt;set _nepFatText = (typeof _nepChar.getFatText === &#39;function&#39;) ? _nepChar.getFatText() : &#39;&#39;&gt;&gt;
+      &lt;&lt;set _nepSkinText = (_nepChar.info.skin ?? &#39;&#39;).toLowerCase()&gt;&gt;
+      &lt;&lt;set _nepName = [_nepFatText, _nepSkinText, _nepGender].filter(Boolean).join(&#39; &#39;).trim() || &#39;Stranger&#39;&gt;&gt;
+    &lt;&lt;elseif _nepChar.info.characterWork == &quot;external&quot;&gt;&gt;
+      &lt;&lt;set _nepName = _nepChar.info.firstName ?? &#39;Unknown&#39;&gt;&gt;
+    &lt;&lt;else&gt;&gt;
+      &lt;&lt;set _nepName = [(_nepChar.info.firstName ?? &#39;&#39;), (_nepChar.info.secondName ?? &#39;&#39;)].filter(Boolean).join(&#39; &#39;).trim() || &#39;Unknown&#39;&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;div class=&quot;npc-event-header&quot;&gt;
+    &lt;div class=&quot;npc-event-photo-container&quot;&gt;
+      &lt;img class=&quot;npc-event-portrait&quot; @src=&quot;_nepIcon&quot; alt=&quot;NPC Portrait&quot;&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;npc-event-identity&quot;&gt;
+      &lt;div class=&quot;npc-event-name&quot;&gt;&lt;&lt;= _nepName&gt;&gt;&lt;/div&gt;
+      &lt;div class=&quot;npc-event-badges&quot;&gt;
+        &lt;div class=&quot;npc-event-job&quot;&gt;&lt;&lt;= _nepJobTitle&gt;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;PhoneStatusBar&quot;&gt;&gt;
+  &lt;&lt;set _statusHoursRaw = ($dateTime &amp;&amp; $dateTime.hours !== undefined) ? $dateTime.hours : 9&gt;&gt;
+  &lt;&lt;set _statusMinutesRaw = ($dateTime &amp;&amp; $dateTime.minutes !== undefined) ? $dateTime.minutes : 41&gt;&gt;
+  &lt;&lt;set _statusHours = String(_statusHoursRaw).padStart(2, &#39;0&#39;)&gt;&gt;
+  &lt;&lt;set _statusMinutes = String(_statusMinutesRaw).padStart(2, &#39;0&#39;)&gt;&gt;
+  &lt;div class=&quot;phone-statusbar&quot;&gt;
+    &lt;div class=&quot;phone-statusbar-time&quot;&gt;&lt;&lt;print _statusHours + &quot;:&quot; + _statusMinutes&gt;&gt;&lt;/div&gt;
+    &lt;div class=&quot;phone-statusbar-icons&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;span class=&quot;phone-statusbar-signal&quot;&gt;&lt;/span&gt;
+      &lt;span class=&quot;phone-statusbar-wifi&quot;&gt;&lt;/span&gt;
+      &lt;span class=&quot;phone-statusbar-battery&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;PhoneThreadMessage&quot;&gt;&gt;
+  &lt;&lt;set _char = _args[0]&gt;&gt;
+  &lt;&lt;set _text = (_args[1] ?? &#39;&#39;).replace(/\*(.*?)\*/g, &quot;&lt;span class=&#39;phone-thread-emphasis&#39;&gt;$1&lt;/span&gt;&quot;)&gt;&gt;
+  &lt;&lt;set _variant = _args[2] ?? (_char?.info?.isPlayer == true ? &#39;sent&#39; : &#39;received&#39;)&gt;&gt;
+  &lt;&lt;set _icon = (typeof _char?.getPhotoImage === &#39;function&#39;) ? _char.getPhotoImage() : &#39;Media\\Characters\\White\\Face\\0\\0.jpeg&#39;&gt;&gt;
+
+  &lt;&lt;if _char?.info?.isPlayer == true&gt;&gt;
+    &lt;&lt;set _senderName = &quot;You&quot;&gt;&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;set _senderName = [(_char?.info?.firstName ?? &#39;&#39;), (_char?.info?.secondName ?? &#39;&#39;)].filter(Boolean).join(&#39; &#39;).trim() || &#39;Unknown&#39;&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+
+  &lt;div @class=&quot;&#39;phone-thread-message phone-thread-message--&#39; + _variant&quot;&gt;
+    &lt;&lt;if _variant != &#39;sent&#39;&gt;&gt;
+      &lt;div class=&quot;phone-thread-avatar&quot;&gt;
+        &lt;img @src=&quot;_icon&quot; alt=&quot;Avatar&quot;&gt;
+      &lt;/div&gt;
+    &lt;&lt;/if&gt;&gt;
+    &lt;div class=&quot;phone-thread-bubble&quot;&gt;
+      &lt;div class=&quot;phone-thread-meta&quot;&gt;&lt;&lt;print _senderName&gt;&gt;&lt;/div&gt;
+      &lt;div class=&quot;phone-thread-text&quot;&gt;&lt;&lt;= _text&gt;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;PhoneThreadSystemNote&quot;&gt;&gt;
+  &lt;&lt;set _text = (_args[0] ?? &#39;&#39;).replace(/\*(.*?)\*/g, &quot;&lt;span class=&#39;phone-thread-emphasis&#39;&gt;$1&lt;/span&gt;&quot;)&gt;&gt;
+  &lt;div class=&quot;phone-thread-system-note&quot;&gt;&lt;&lt;= _text&gt;&gt;&lt;/div&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;RemoveMoney&quot;&gt;&gt;
+  &lt;&lt;set _amount = _args[0]&gt;&gt;
+  &lt;&lt;set $player.money -= _amount&gt;&gt;
+  &lt;&lt;run onMoneyChanged($player.money)&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;SaveLocation&quot;&gt;&gt;
+  &lt;&lt;set _prisonArrivalFrom = $player.info.currentLocation&gt;&gt;
+  &lt;&lt;set _prisonArrivalTo = setup.getCityPassageLocation(passage())&gt;&gt;
+  &lt;&lt;run $player.info.currentLocation = _prisonArrivalTo&gt;&gt;
+  &lt;&lt;run onLocationChanged(_prisonArrivalTo)&gt;&gt;
+  &lt;&lt;run EnsureWorkersAtLocation(_prisonArrivalTo)&gt;&gt;
+  &lt;&lt;if $prison and $prison.inside and typeof stagePrisonTravelIncident == &quot;function&quot;&gt;&gt;
+    &lt;&lt;set _prisonArrivalMinute = getCurrentAbsoluteDay() * 1440 + $dateTime.hours * 60 + $dateTime.minutes&gt;&gt;
+    &lt;&lt;set _prisonArrivalSeed = getPrisonStintDay() * 1000003 + _prisonArrivalMinute + (($prison.travel and $prison.travel.count) ? $prison.travel.count * 97 : 0)&gt;&gt;
+    &lt;&lt;set _prisonArrivalRng = prisonSeededRng(_prisonArrivalSeed)&gt;&gt;
+    &lt;&lt;set _prisonArrival = stagePrisonTravelIncident($prison, _prisonArrivalFrom, _prisonArrivalTo, {
+      day: getPrisonStintDay(),
+      minute: _prisonArrivalMinute,
+      heat: ($prison.heat || 0),
+      scrip: ($prison.scrip || 0)
+    }, _prisonArrivalRng)&gt;&gt;
+    &lt;&lt;if _prisonArrival.staged&gt;&gt;&lt;&lt;goto &quot;Prison_TravelIncident&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;SetBackground&quot;&gt;&gt;
+  &lt;&lt;run updateBackground($args[0] ?? $backgroundCache, false)&gt;&gt;
+  &lt;&lt;if $args[0]&gt;&gt;
+    &lt;&lt;set $backgroundCache = $args[0]&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;SetMoney&quot;&gt;&gt;
+  &lt;&lt;set _oldMoney = $player.money&gt;&gt;
+  &lt;&lt;set $player.money = _args[0]&gt;&gt;
+  &lt;&lt;if $player.money &gt; _oldMoney&gt;&gt;
+    &lt;&lt;run onMoneyEarned($player.money - _oldMoney, $player.money)&gt;&gt;
+  &lt;&lt;else&gt;&gt;
+    &lt;&lt;run onMoneyChanged($player.money)&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;ShipMessage&quot;&gt;&gt;
+    &lt;&lt;set _text = formatDialogue(_args[0] ?? &#39;&#39;)&gt;&gt;
+    &lt;&lt;if _text.trim() != &quot;&quot;&gt;&gt;
+        &lt;div class=&quot;chat-container cruise-prose&quot;&gt;
+            &lt;p class=&quot;text&quot;&gt;&lt;&lt;= _text&gt;&gt;&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;ShowNpcIcon&quot;&gt;&gt;
+  &lt;&lt;set _npcInteract = $args[0]&gt;&gt;
+  &lt;&lt;if typeof _npcInteract?.getPhotoImage === &#39;function&#39;&gt;&gt;
+    &lt;&lt;set _characterIcon = _npcInteract.getPhotoImage()&gt;&gt;
+    &lt;&lt;if _characterIcon &amp;&amp; _characterIcon != &quot;none&quot;&gt;&gt;
+      &lt;img class=&quot;chat-image&quot; @src=&quot;_characterIcon&quot; alt=&quot;Avatar&quot;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;SpendEnergy&quot;&gt;&gt;
+  &lt;&lt;set _char = $args[0]&gt;&gt;
+  &lt;&lt;set _energySpend = $args[1]&gt;&gt;
+  &lt;&lt;run _char.status.energy.decrease(_energySpend)&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;SyncAchievements&quot;&gt;&gt;
+  &lt;&lt;run syncGameStatsWithPlayer()&gt;&gt;
+  &lt;&lt;run checkAllAchievements()&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+</tw-passagedata><tw-passagedata pid="1602" name="LocationEventView" tags="" position="225,20100" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;&lt;include &quot;UpdateAll&quot;&gt;&gt;
 
 &lt;&lt;Video $locationEventType&gt;&gt;
