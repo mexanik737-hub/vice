@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    branches: [main, master, 'release/**']
+    branches: [main, master, 'release/**', 'codex/vice-white-asian-hetero']
     paths:
       - 'android/**'
       - 'localization/**'
